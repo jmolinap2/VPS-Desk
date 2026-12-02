@@ -31,7 +31,8 @@ public sealed record ComposeDeploymentRequest(
     /// Los pasos que no se pueden repetir (pull, up, migraciones) corren desacoplados de la sesión SSH: si la conexión se corta,
     /// siguen en el servidor y la aplicación espera y vuelve a consultar, en vez de repetirlos o darlos por fallidos.
     /// </summary>
-    bool DetachLongSteps = false);
+    bool DetachLongSteps = false,
+    bool BuildSequentially = false);
 
 public sealed record DeploymentStepResult(
     string Code,
@@ -116,6 +117,8 @@ public sealed class ComposeDeploymentService(ISshCommandExecutor ssh) : ICompose
         var branch = DeploymentPreflightService.ShellQuote(request.Branch.Trim());
         var compose = DeploymentPreflightService.ShellQuote(request.ComposeFile.Trim());
         var serviceArguments = BuildServiceArguments(request.Services);
+        if (request.DeployApplication && request.BuildImages && request.BuildSequentially && serviceArguments.Length == 0)
+            throw new InvalidOperationException("La construcción secuencial requiere servicios explícitos.");
         var expectedCommit = DeploymentPreflightService.ShellQuote(verifiedCommit);
         var revisionGuard = $"REPO={repo}; COMPOSE={compose}; " + DeploymentPreflightService.BuildFilesDigestCommand(emit: false)
             + $"if [ \"$FILES_DIGEST\" != {DeploymentPreflightService.ShellQuote(verifiedDigest)} ] || "
@@ -143,6 +146,16 @@ public sealed class ComposeDeploymentService(ISshCommandExecutor ssh) : ICompose
 
         if (request.DeployApplication)
         {
+            if (request.BuildImages && request.BuildSequentially)
+            {
+                foreach (var service in request.Services!.Where(s => !string.IsNullOrWhiteSpace(s)).Select(s => s.Trim()).Distinct(StringComparer.OrdinalIgnoreCase))
+                {
+                    var quotedService = BuildServiceArguments([service]);
+                    commands.Add(("compose_build_" + service, $"Construir {service}",
+                        $"cd -- {repo} && docker compose -f {compose} build{quotedService}",
+                        TimeSpan.FromMinutes(30), true));
+                }
+            }
             // Con servicios concretos (p. ej. solo Front) el pase debe tocar únicamente esos
             // servicios. Sin --no-deps, Compose también recrearía las dependencias cuya
             // configuración haya cambiado (p. ej. la API si recibe metadatos distintos en
@@ -154,12 +167,12 @@ public sealed class ComposeDeploymentService(ISshCommandExecutor ssh) : ICompose
                 commands.Add((
                     "compose_deps",
                     "Ensure dependencies are running",
-                    $"cd -- {repo} && docker compose -f {compose} up -d --no-recreate{serviceArguments}",
+                    $"cd -- {repo} && docker compose -f {compose} up -d --no-recreate{(request.BuildSequentially && request.BuildImages ? " --no-build" : "")}{serviceArguments}",
                     TimeSpan.FromMinutes(10),
                     true));
             }
 
-            var buildFlag = request.BuildImages ? " --build" : string.Empty;
+            var buildFlag = request.BuildImages ? (request.BuildSequentially ? " --no-build" : " --build") : string.Empty;
             var noDepsFlag = isolateServices ? " --no-deps" : string.Empty;
             commands.Add((
                 "compose_up",

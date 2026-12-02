@@ -23,7 +23,8 @@ public sealed record ProjectRecipe(
 
 public sealed record ProjectDeployRecipe(
     string? DefaultTarget,
-    IReadOnlyList<ProjectDeploymentTarget> Targets);
+    IReadOnlyList<ProjectDeploymentTarget> Targets,
+    bool BuildSequentially = false);
 
 public sealed record ProjectDeploymentTarget(
     string Id,

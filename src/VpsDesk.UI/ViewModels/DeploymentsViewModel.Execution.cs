@@ -532,7 +532,8 @@ public partial class DeploymentsViewModel
             PullImages, BuildImages, CleanBuildCache, DeployApplication: !migrationOnly,
             Services: deploymentServices, Operation: operation, DataSaver: dataSaver,
             VerifiedCommit: _validatedCommit, VerifiedFilesDigest: _validatedFilesDigest,
-            DetachLongSteps: true);
+            DetachLongSteps: true,
+            BuildSequentially: _activeRecipe?.Deploy.BuildSequentially ?? false);
         var healthUrls = ParseHealthUrls().Concat(prior?.HealthUrls ?? []).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
         var verificationServices = prior is null ? deploymentServices
             : prior.Services is not { Count: > 0 } || deploymentServices.Count == 0 ? []

@@ -165,7 +165,7 @@ public sealed class RemoteProjectRecipeService(ISshCommandExecutor ssh) : IProje
         return new ProjectRecipe(
             dto.Version,
             name,
-            new ProjectDeployRecipe(defaultTarget, targets),
+            new ProjectDeployRecipe(defaultTarget, targets, dto.Deploy?.BuildSequentially ?? false),
             migrations);
     }
 
@@ -283,6 +283,7 @@ public sealed class RemoteProjectRecipeService(ISshCommandExecutor ssh) : IProje
     {
         public string? DefaultTarget { get; set; }
         public List<TargetDto>? Targets { get; set; }
+        public bool BuildSequentially { get; set; }
     }
 
     private sealed class TargetDto

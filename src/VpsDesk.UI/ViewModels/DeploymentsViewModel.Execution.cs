@@ -222,7 +222,11 @@ public partial class DeploymentsViewModel
                 : hasChanges
                 ? string.IsNullOrWhiteSpace(result.ChangedFiles) ? "No se pudo obtener la lista de archivos." : result.ChangedFiles
                 : "No hay archivos nuevos que mostrar.";
-            _operationFeedbackLog.AppendLine($"Rama: {sourceBranch}\nCommit anterior: {before}\nCommit actual: {after}\n{comparison}\n\nArchivos (estado y ruta):\n{files}");
+            var titles = result.PreviousCommit is null || result.UpdatedCommit is null
+                ? "No se pudieron comparar los commits."
+                : hasChanges ? (string.IsNullOrWhiteSpace(result.CommitTitles) ? "No se pudieron obtener los títulos de los commits." : result.CommitTitles)
+                : "No hay commits nuevos que mostrar.";
+            _operationFeedbackLog.AppendLine($"Rama: {sourceBranch}\nCommit anterior: {before}\nCommit actual: {after}\n{comparison}\n\nTítulos de commits:\n{titles}\n\nArchivos (estado y ruta):\n{files}");
             OperationFeedbackOutput = _operationFeedbackLog.ToString().TrimEnd();
             StatusMessage = hasChanges
                 ? "Código actualizado correctamente. Volviendo a detectar la configuración del proyecto..."

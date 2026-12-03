@@ -15,6 +15,7 @@ public sealed record GitRepositoryUpdateResult(
     string? UpdatedCommit)
 {
     public string? ChangedFiles { get; init; }
+    public string? CommitTitles { get; init; }
     public bool Succeeded => Steps.Count > 0 && Steps.All(step => step.Succeeded);
     public DeploymentStepResult? FailedStep => Steps.FirstOrDefault(step => !step.Succeeded);
     public bool HasChanges => Succeeded
@@ -115,6 +116,7 @@ public sealed class GitRepositoryUpdateService(ISshCommandExecutor ssh) : IGitRe
             : previousCommit;
 
         string? changedFiles = null;
+        string? commitTitles = null;
         if (steps.Count == commands.Length && steps.All(step => step.Succeeded)
             && IsCommit(previousCommit) && IsCommit(updatedCommit)
             && !string.Equals(previousCommit, updatedCommit, StringComparison.OrdinalIgnoreCase))
@@ -125,11 +127,15 @@ public sealed class GitRepositoryUpdateService(ISshCommandExecutor ssh) : IGitRe
                     $"git -C {repo} diff --name-status {previousCommit} {updatedCommit} --", TimeSpan.FromSeconds(30)),
                     secret, cancellationToken);
                 if (diff.Succeeded) changedFiles = LogSanitizer.Sanitize(diff.StandardOutput).Trim();
+                var log = await ssh.ExecuteAsync(new SshCommandRequest(request.Server,
+                    $"git -C {repo} log --format=%s {previousCommit}..{updatedCommit} --", TimeSpan.FromSeconds(30)),
+                    secret, cancellationToken);
+                if (log.Succeeded) commitTitles = LogSanitizer.Sanitize(log.StandardOutput).Trim();
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
             catch { /* The update succeeded even if its optional summary cannot be read. */ }
         }
-        return new GitRepositoryUpdateResult(steps, previousCommit, updatedCommit) { ChangedFiles = changedFiles };
+        return new GitRepositoryUpdateResult(steps, previousCommit, updatedCommit) { ChangedFiles = changedFiles, CommitTitles = commitTitles };
     }
 
     private static bool IsCommit(string? value) => value is { Length: >= 40 and <= 64 }

@@ -266,7 +266,9 @@
                 </Border>
                 <Button Classes="btn-secondary" Content="{DynamicResource Deployments_Minimize}"
                         Command="{Binding MinimizeDeploymentCommand}" IsVisible="{Binding CanMinimizeDeployment}" />
-                <Button Classes="btn-danger prominent" Content="Abortar" Command="{Binding AbortDeploymentCommand}"
+                <Button Classes="btn-secondary" Content="Pausar" Command="{Binding PauseDeploymentCommand}" IsVisible="{Binding CanPauseDeployment}" />
+                <Button Classes="btn-primary" Content="Continuar" Command="{Binding ResumeDeploymentCommand}" IsVisible="{Binding CanResumeDeployment}" />
+                <Button Classes="btn-danger prominent" Content="Detener" Command="{Binding AbortDeploymentCommand}"
                         IsVisible="{Binding CanAbortDeployment}" />
               </StackPanel>
             </Grid>

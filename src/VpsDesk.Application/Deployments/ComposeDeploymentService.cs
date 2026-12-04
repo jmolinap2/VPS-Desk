@@ -32,7 +32,8 @@ public sealed record ComposeDeploymentRequest(
     /// siguen en el servidor y la aplicación espera y vuelve a consultar, en vez de repetirlos o darlos por fallidos.
     /// </summary>
     bool DetachLongSteps = false,
-    bool BuildSequentially = false);
+    bool BuildSequentially = false,
+    Func<CancellationToken, Task>? BeforeNextStep = null);
 
 public sealed record DeploymentStepResult(
     string Code,
@@ -214,6 +215,9 @@ public sealed class ComposeDeploymentService(ISshCommandExecutor ssh) : ICompose
         {
             var step = commands[index];
             var stepIndex = index + 1;
+            cancellationToken.ThrowIfCancellationRequested();
+            if (index > 0 && request.BeforeNextStep is not null)
+                await request.BeforeNextStep(cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
             ProgressChanged?.Invoke(new DeploymentProgressUpdate(
                 step.Code,

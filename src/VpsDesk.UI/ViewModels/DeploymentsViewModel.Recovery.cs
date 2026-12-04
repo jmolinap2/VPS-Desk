@@ -56,7 +56,7 @@ public partial class DeploymentsViewModel
     [ObservableProperty] private bool _suggestDeploymentRestore;
     [ObservableProperty] private string _deploymentRecoveryMessage = string.Empty;
 
-    public bool CanRestoreDeploymentSnapshot => SuggestDeploymentRestore && CanUseSnapshots
+    public bool CanRestoreDeploymentSnapshot => !IsBusy && !IsDeploymentRunning && SuggestDeploymentRestore && CanUseSnapshots
         && _deploymentSnapshotServerId == _serverAccessor()?.Id && _deploymentSnapshot is not null;
 
     private void ClearDeploymentRecovery()
@@ -170,7 +170,7 @@ public partial class DeploymentsViewModel
     [RelayCommand]
     private async Task RequestRestoreDeploymentSnapshotAsync()
     {
-        if (!CanRestoreDeploymentSnapshot || _deploymentSnapshot is not { } expected
+        if (!CanRestoreDeploymentSnapshot || IsBusy || IsDeploymentRunning || _deploymentSnapshot is not { } expected
             || _serverAccessor() is not { } server || _snapshots is null) return;
         IsSnapshotBusy = true;
         try

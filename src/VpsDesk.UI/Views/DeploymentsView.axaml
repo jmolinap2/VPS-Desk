@@ -443,7 +443,9 @@
                         <TextBlock Text="Configuración del pase" Foreground="#8290A3" FontSize="11" />
                         <TextBlock Text="{Binding ActiveDeploymentSummary}" TextWrapping="Wrap" />
                         <WrapPanel Margin="0,5,0,0">
-                          <Button Content="Abortar pase" Command="{Binding AbortDeploymentCommand}"
+                          <Button Content="Pausar" Command="{Binding PauseDeploymentCommand}" IsVisible="{Binding CanPauseDeployment}" Classes="btn-secondary" Margin="0,0,8,0" />
+                          <Button Content="Continuar" Command="{Binding ResumeDeploymentCommand}" IsVisible="{Binding CanResumeDeployment}" Classes="btn-primary" Margin="0,0,8,0" />
+                          <Button Content="Detener despliegue" Command="{Binding AbortDeploymentCommand}"
                                   IsVisible="{Binding CanAbortDeployment}" Classes="btn-danger prominent" HorizontalAlignment="Left" Margin="0,0,8,0" />
                           <Button Content="Reiniciar pase" Command="{Binding RestartDeploymentCommand}"
                                   IsEnabled="{Binding CanRestartDeployment}" Classes="btn-secondary" />

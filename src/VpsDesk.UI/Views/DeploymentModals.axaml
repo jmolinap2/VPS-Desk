@@ -307,7 +307,9 @@
           </ScrollViewer>
 
           <WrapPanel Grid.Row="3">
-            <Button Classes="btn-danger prominent" Content="Abortar pase" Command="{Binding AbortDeploymentCommand}"
+            <Button Classes="btn-secondary" Content="Pausar" Command="{Binding PauseDeploymentCommand}" IsVisible="{Binding CanPauseDeployment}" Margin="0,0,8,0" />
+             <Button Classes="btn-primary" Content="Continuar" Command="{Binding ResumeDeploymentCommand}" IsVisible="{Binding CanResumeDeployment}" Margin="0,0,8,0" />
+             <Button Classes="btn-danger prominent" Content="Detener despliegue" Command="{Binding AbortDeploymentCommand}"
                     IsVisible="{Binding CanAbortDeployment}" Margin="0,0,8,0" HorizontalAlignment="Left" />
             <Button Classes="btn-primary" Content="{DynamicResource Common_Close}"
                     Command="{Binding ClosePostflightModalCommand}" />

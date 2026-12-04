@@ -26,6 +26,40 @@ public partial class DeploymentsViewModel
     private readonly StringBuilder _liveDeploymentOutput = new();
     private CancellationTokenSource? _preflightCts;
     private CancellationTokenSource? _deploymentCts;
+    private TaskCompletionSource? _resumeDeployment;
+    [ObservableProperty] private bool _isDeploymentPauseRequested;
+    public bool CanPauseDeployment => CanAbortDeployment && !IsDeploymentPauseRequested;
+    public bool CanResumeDeployment => CanAbortDeployment && IsDeploymentPauseRequested;
+
+    partial void OnIsDeploymentPauseRequestedChanged(bool value)
+    {
+        OnPropertyChanged(nameof(CanPauseDeployment));
+        OnPropertyChanged(nameof(CanResumeDeployment));
+    }
+
+    private Task WaitBeforeNextDeploymentStepAsync(CancellationToken token)
+        => _resumeDeployment?.Task.WaitAsync(token) ?? Task.CompletedTask;
+
+    [RelayCommand]
+    private void PauseDeployment()
+    {
+        if (!CanPauseDeployment) return;
+        _resumeDeployment = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        IsDeploymentPauseRequested = true;
+        DeploymentNextAction = "Pausa solicitada. El paso actual terminará y el siguiente esperará hasta que pulses Continuar.";
+        StatusMessage = DeploymentNextAction;
+    }
+
+    [RelayCommand]
+    private void ResumeDeployment()
+    {
+        if (!CanResumeDeployment) return;
+        IsDeploymentPauseRequested = false;
+        _resumeDeployment?.TrySetResult();
+        _resumeDeployment = null;
+        DeploymentNextAction = "Pase reanudado.";
+        StatusMessage = DeploymentNextAction;
+    }
     private bool _preflightCancelledByUser;
     private readonly ConcurrentQueue<DeploymentProgressUpdate> _progressQueue = new();
     private int _progressDrainScheduled;
@@ -88,7 +122,11 @@ public partial class DeploymentsViewModel
     {
         _deploymentCts?.Dispose();
         _deploymentCts = new CancellationTokenSource();
+        _resumeDeployment = null;
+        IsDeploymentPauseRequested = false;
         OnPropertyChanged(nameof(CanAbortDeployment));
+        OnPropertyChanged(nameof(CanPauseDeployment));
+        OnPropertyChanged(nameof(CanResumeDeployment));
         return _deploymentCts.Token;
     }
 
@@ -99,6 +137,8 @@ public partial class DeploymentsViewModel
     {
         _deploymentCts?.Dispose();
         _deploymentCts = null;
+        _resumeDeployment = null;
+        IsDeploymentPauseRequested = false;
         OnPropertyChanged(nameof(CanAbortDeployment));
     }
 
@@ -108,6 +148,7 @@ public partial class DeploymentsViewModel
         if (_deploymentCts is not { IsCancellationRequested: false }) return;
 
         _deploymentCts.Cancel();
+        _resumeDeployment?.TrySetResult();
         ActivityLog.Warning("pase", "abortar solicitado por el usuario", _serverAccessor()?.Name);
         DeploymentOutcomeTitle = "Cancelando pase";
         DeploymentNextAction = "Se solicitó detener el paso remoto actual. VPS Desk confirmará el estado del servidor antes de permitir otro pase.";
@@ -143,6 +184,7 @@ public partial class DeploymentsViewModel
         OnPropertyChanged(nameof(CanAbortDeployment));
         OnPropertyChanged(nameof(CanMinimizeDeployment));
         OnPropertyChanged(nameof(CanRestartDeployment));
+        OnPropertyChanged(nameof(CanRestoreDeploymentSnapshot));
         NotifyReportAvailability();
         UpdateElapsedTimer(value);
     }
@@ -210,6 +252,7 @@ public partial class DeploymentsViewModel
     partial void OnIsBusyChanged(bool value)
     {
         NotifySnapshotAvailability();
+        OnPropertyChanged(nameof(CanRestoreDeploymentSnapshot));
         OnPropertyChanged(nameof(CanRestartDeployment));
         if (value) return;
 

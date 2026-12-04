@@ -537,7 +537,8 @@ public partial class DeploymentsViewModel
             Services: deploymentServices, Operation: operation, DataSaver: dataSaver,
             VerifiedCommit: _validatedCommit, VerifiedFilesDigest: _validatedFilesDigest,
             DetachLongSteps: true,
-            BuildSequentially: _activeRecipe?.Deploy.BuildSequentially ?? false);
+            BuildSequentially: _activeRecipe?.Deploy.BuildSequentially ?? false,
+            BeforeNextStep: WaitBeforeNextDeploymentStepAsync);
         var healthUrls = ParseHealthUrls().Concat(prior?.HealthUrls ?? []).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
         var verificationServices = prior is null ? deploymentServices
             : prior.Services is not { Count: > 0 } || deploymentServices.Count == 0 ? []
@@ -677,6 +678,8 @@ public partial class DeploymentsViewModel
                 return;
             }
 
+            await WaitBeforeNextDeploymentStepAsync(deploymentCancellation);
+            deploymentCancellation.ThrowIfCancellationRequested();
             var elapsed = (result.FinishedAt - result.StartedAt).TotalSeconds;
             StatusMessage = LocalizationService.T("Deployments_StatusVerifying");
             DeploymentBackgroundExecution.Report?.Invoke("Comprobando el resultado del pase");

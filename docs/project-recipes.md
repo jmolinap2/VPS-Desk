@@ -79,6 +79,30 @@ No se habilitan migraciones automáticamente porque VPS Desk no puede deducir de
 
 `migrationsDefault` solo define el valor inicial de la casilla de migraciones cuando ese target se selecciona. El operador puede cambiarlo antes de ejecutar.
 
+## Imágenes ya compiladas
+
+Si las imágenes se compilan fuera del servidor (por ejemplo en GitHub Actions) y se publican con el commit como etiqueta, la receta lo declara así:
+
+```yaml
+deploy:
+  prebuiltImages:
+    tagVariable: APP_IMAGE_TAG   # variable que usa el Compose en image:
+    migrationServices: [migrator]
+```
+
+```yaml
+services:
+  api:
+    image: ghcr.io/propietario/api:${APP_IMAGE_TAG:-local}
+    build: .
+```
+
+VPS Desk exporta la variable con el commit validado en el prevuelo, descarga las imágenes de los servicios del target (y las de `migrationServices` si va a migrar) y levanta con `--no-build`. Si una imagen todavía no existe, el pase falla en la descarga sin tocar los contenedores. Con **Limpiar caché** quita además las versiones anteriores que no estén en uso.
+
+**Construir imágenes** queda apagado por defecto; activarlo compila en el servidor como respaldo.
+
+El servidor necesita sesión en el registro privado (`docker login`) con el mismo usuario SSH.
+
 ## Migraciones
 
 La sección `migrations` es opcional. Si no existe, VPS Desk no muestra `Solo migraciones` ni opciones de migración para ese proyecto.
@@ -100,7 +124,8 @@ Los comandos pueden usar únicamente:
 - `{{compose}}`: archivo Compose seleccionado;
 - `{{repository}}`: ruta remota del proyecto;
 - `{{branch}}`: rama seleccionada;
-- `{{input}}`: valor del `input` del modo.
+- `{{input}}`: valor del `input` del modo;
+- `{{build}}`: `--build` cuando se compila en el servidor; vacío en caso contrario.
 
 Los tokens dinámicos se renderizan con quoting de shell. Si queda un token `{{...}}` desconocido, VPS Desk bloquea la operación.
 

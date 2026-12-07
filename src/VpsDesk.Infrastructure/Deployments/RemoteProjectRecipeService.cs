@@ -13,6 +13,7 @@ public sealed class RemoteProjectRecipeService(ISshCommandExecutor ssh) : IProje
     private const int MaxRecipeBytes = 128 * 1024;
     private const string FileMarker = "__VPSDESK_RECIPE_FILE__=";
     private static readonly Regex SafeId = new("^[A-Za-z0-9][A-Za-z0-9_.-]*$", RegexOptions.Compiled);
+    private static readonly Regex SafeVariableName = new("^[A-Z_][A-Z0-9_]*$", RegexOptions.Compiled);
 
     private readonly IDeserializer _deserializer = new DeserializerBuilder()
         .WithNamingConvention(CamelCaseNamingConvention.Instance)
@@ -165,8 +166,22 @@ public sealed class RemoteProjectRecipeService(ISshCommandExecutor ssh) : IProje
         return new ProjectRecipe(
             dto.Version,
             name,
-            new ProjectDeployRecipe(defaultTarget, targets, dto.Deploy?.BuildSequentially ?? false),
+            new ProjectDeployRecipe(defaultTarget, targets, dto.Deploy?.BuildSequentially ?? false,
+                MapPrebuiltImages(dto.Deploy?.PrebuiltImages)),
             migrations);
+    }
+
+    private static ProjectPrebuiltImages? MapPrebuiltImages(PrebuiltImagesDto? dto)
+    {
+        if (dto is null) return null;
+
+        var variable = dto.TagVariable?.Trim();
+        if (string.IsNullOrWhiteSpace(variable) || !SafeVariableName.IsMatch(variable))
+        {
+            throw new InvalidOperationException("deploy.prebuiltImages.tagVariable debe ser una variable de entorno en mayúsculas.");
+        }
+
+        return new ProjectPrebuiltImages(variable, NormalizeServices(dto.MigrationServices ?? []));
     }
 
     private static ProjectDeploymentTarget MapTarget(TargetDto dto)
@@ -284,6 +299,13 @@ public sealed class RemoteProjectRecipeService(ISshCommandExecutor ssh) : IProje
         public string? DefaultTarget { get; set; }
         public List<TargetDto>? Targets { get; set; }
         public bool BuildSequentially { get; set; }
+        public PrebuiltImagesDto? PrebuiltImages { get; set; }
+    }
+
+    private sealed class PrebuiltImagesDto
+    {
+        public string? TagVariable { get; set; }
+        public List<string>? MigrationServices { get; set; }
     }
 
     private sealed class TargetDto

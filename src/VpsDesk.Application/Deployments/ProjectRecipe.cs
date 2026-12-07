@@ -24,7 +24,15 @@ public sealed record ProjectRecipe(
 public sealed record ProjectDeployRecipe(
     string? DefaultTarget,
     IReadOnlyList<ProjectDeploymentTarget> Targets,
-    bool BuildSequentially = false);
+    bool BuildSequentially = false,
+    ProjectPrebuiltImages? PrebuiltImages = null);
+
+/// <summary>
+/// Imágenes compiladas fuera del servidor y etiquetadas con el commit. <paramref name="TagVariable"/> es la variable
+/// del Compose que recibe el commit validado; <paramref name="MigrationServices"/> son las imágenes que además hacen
+/// falta para migrar.
+/// </summary>
+public sealed record ProjectPrebuiltImages(string TagVariable, IReadOnlyList<string> MigrationServices);
 
 public sealed record ProjectDeploymentTarget(
     string Id,

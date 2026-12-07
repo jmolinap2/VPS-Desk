@@ -538,7 +538,8 @@ public partial class DeploymentsViewModel
             VerifiedCommit: _validatedCommit, VerifiedFilesDigest: _validatedFilesDigest,
             DetachLongSteps: true,
             BuildSequentially: _activeRecipe?.Deploy.BuildSequentially ?? false,
-            BeforeNextStep: WaitBeforeNextDeploymentStepAsync);
+            BeforeNextStep: WaitBeforeNextDeploymentStepAsync,
+            PrebuiltImages: _activeRecipe?.Deploy.PrebuiltImages);
         var healthUrls = ParseHealthUrls().Concat(prior?.HealthUrls ?? []).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
         var verificationServices = prior is null ? deploymentServices
             : prior.Services is not { Count: > 0 } || deploymentServices.Count == 0 ? []
@@ -589,7 +590,7 @@ public partial class DeploymentsViewModel
         CanDeploy = false;
         ActiveDeploymentSummary = $"{server.Name} ({server.Environment}) · {projectPath}\n"
             + $"{BuildExecutionSummary()} · Rama: {branch} · Compose: {composeFile}\n"
-            + $"Descargar imágenes: {YesNo(request.PullImages && request.DeployApplication)} · "
+            + $"Descargar imágenes: {YesNo(request.DownloadsPrebuiltImages || request.PullImages && request.PrebuiltImages is null && request.DeployApplication)} · "
             + $"Construir imágenes: {YesNo(request.BuildImages && request.DeployApplication)} · "
             + $"Limpiar caché: {YesNo(request.CleanBuildCache && request.DeployApplication)}";
         Steps.Clear();

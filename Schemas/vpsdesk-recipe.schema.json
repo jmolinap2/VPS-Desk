@@ -34,6 +34,29 @@
           "items": {
             "$ref": "#/$defs/target"
           }
+        },
+        "buildSequentially": {
+          "type": "boolean",
+          "default": false
+        },
+        "prebuiltImages": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["tagVariable"],
+          "properties": {
+            "tagVariable": {
+              "type": "string",
+              "pattern": "^[A-Z_][A-Z0-9_]*$",
+              "description": "Compose variable that receives the verified commit as image tag."
+            },
+            "migrationServices": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/id"
+              }
+            }
+          }
         }
       }
     },
@@ -115,7 +138,7 @@
         "command": {
           "type": "string",
           "minLength": 1,
-          "description": "Command executed from the remote project directory. Supported tokens: {{compose}}, {{repository}}, {{branch}}, {{input}}."
+          "description": "Command executed from the remote project directory. Supported tokens: {{compose}}, {{repository}}, {{branch}}, {{input}}, {{build}}."
         },
         "input": {
           "type": "object",

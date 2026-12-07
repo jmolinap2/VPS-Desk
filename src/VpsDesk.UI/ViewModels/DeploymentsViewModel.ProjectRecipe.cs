@@ -194,6 +194,8 @@ public partial class DeploymentsViewModel
         var selectedRunMigrations = hadModel ? RunMigrations : _preferredRunMigrations;
         var selectedMigrationOnly = hadModel ? MigrationOnly : _preferredMigrationOnly;
 
+        var usedPrebuiltImages = _activeRecipe?.Deploy.PrebuiltImages is not null;
+
         _applyingProjectModel = true;
         try
         {
@@ -223,6 +225,14 @@ public partial class DeploymentsViewModel
                 HasProjectRecipe = true;
                 HasMigrationRecipe = _activeRecipe.Migrations is not null;
                 ProjectModelStatus = $"{_activeRecipe.Name} · receta {_activeRecipe.Version} · {recipeResult.FileName}";
+
+                // Con imágenes ya compiladas lo normal es descargarlas. Solo la primera vez, para respetar si luego
+                // el operador activa «Construir imágenes» como respaldo.
+                if (!usedPrebuiltImages && _activeRecipe.Deploy.PrebuiltImages is not null)
+                {
+                    BuildImages = false;
+                    PullImages = true;
+                }
 
                 foreach (var target in _activeRecipe.Deploy.Targets)
                 {

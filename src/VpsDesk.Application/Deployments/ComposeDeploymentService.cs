@@ -33,7 +33,12 @@ public sealed record ComposeDeploymentRequest(
     /// </summary>
     bool DetachLongSteps = false,
     bool BuildSequentially = false,
-    Func<CancellationToken, Task>? BeforeNextStep = null);
+    Func<CancellationToken, Task>? BeforeNextStep = null,
+    ProjectPrebuiltImages? PrebuiltImages = null)
+{
+    /// <summary>El servidor descarga las imágenes de este commit en vez de compilarlas.</summary>
+    public bool DownloadsPrebuiltImages => PrebuiltImages is not null && !BuildImages;
+}
 
 public sealed record DeploymentStepResult(
     string Code,
@@ -91,6 +96,7 @@ public sealed class ComposeDeploymentService(ISshCommandExecutor ssh) : ICompose
 {
     private static readonly Regex SafeServiceName = new("^[A-Za-z0-9][A-Za-z0-9_.-]*$", RegexOptions.Compiled);
     private static readonly Regex UnresolvedToken = new("\\{\\{[^}]+\\}\\}", RegexOptions.Compiled);
+    private static readonly Regex SafeVariableName = new("^[A-Z_][A-Z0-9_]*$", RegexOptions.Compiled);
 
     public event Action<DeploymentProgressUpdate>? ProgressChanged;
 
@@ -120,6 +126,14 @@ public sealed class ComposeDeploymentService(ISshCommandExecutor ssh) : ICompose
         var serviceArguments = BuildServiceArguments(request.Services);
         if (request.DeployApplication && request.BuildImages && request.BuildSequentially && serviceArguments.Length == 0)
             throw new InvalidOperationException("La construcción secuencial requiere servicios explícitos.");
+        var prebuilt = request.PrebuiltImages;
+        if (prebuilt is not null && !SafeVariableName.IsMatch(prebuilt.TagVariable))
+            throw new InvalidOperationException($"Invalid image tag variable: '{prebuilt.TagVariable}'.");
+        if (request.DeployApplication && request.DownloadsPrebuiltImages && serviceArguments.Length == 0)
+            throw new InvalidOperationException("La descarga de imágenes ya compiladas requiere servicios explícitos.");
+        // La etiqueta de las imágenes es el commit validado: así Compose usa exactamente la versión del prevuelo.
+        var environment = "export NO_COLOR=1 COMPOSE_ANSI=never BUILDKIT_PROGRESS=plain"
+            + (prebuilt is null ? string.Empty : $" {prebuilt.TagVariable}={verifiedCommit}") + ";\n";
         var expectedCommit = DeploymentPreflightService.ShellQuote(verifiedCommit);
         var revisionGuard = $"REPO={repo}; COMPOSE={compose}; " + DeploymentPreflightService.BuildFilesDigestCommand(emit: false)
             + $"if [ \"$FILES_DIGEST\" != {DeploymentPreflightService.ShellQuote(verifiedDigest)} ] || "
@@ -135,7 +149,24 @@ public sealed class ComposeDeploymentService(ISshCommandExecutor ssh) : ICompose
             ("verify_revision", "Verificar revisión validada", revisionGuard + "echo 'Revisión del prevuelo confirmada.'", TimeSpan.FromSeconds(30), true)
         };
 
-        if (request.DeployApplication && request.PullImages)
+        if (request.DownloadsPrebuiltImages)
+        {
+            // Si la imagen del commit no existe, este paso falla y el pase se detiene sin tocar los contenedores.
+            var images = BuildServiceArguments(
+                (request.DeployApplication ? request.Services ?? [] : [])
+                .Concat(request.Operation is null ? [] : prebuilt!.MigrationServices)
+                .ToArray());
+            if (images.Length > 0)
+            {
+                commands.Add((
+                    "compose_pull",
+                    "Descargar las imágenes de este commit",
+                    $"cd -- {repo} && docker compose -f {compose} pull{images} || {{ echo 'No se pudieron descargar las imágenes de este commit. Comprueba que la compilación en GitHub haya terminado y que el servidor tenga sesión en el registro (docker login).' >&2; exit 1; }}",
+                    TimeSpan.FromMinutes(20),
+                    true));
+            }
+        }
+        else if (request.DeployApplication && request.PullImages && prebuilt is null)
         {
             commands.Add((
                 "compose_pull",
@@ -168,12 +199,14 @@ public sealed class ComposeDeploymentService(ISshCommandExecutor ssh) : ICompose
                 commands.Add((
                     "compose_deps",
                     "Ensure dependencies are running",
-                    $"cd -- {repo} && docker compose -f {compose} up -d --no-recreate{(request.BuildSequentially && request.BuildImages ? " --no-build" : "")}{serviceArguments}",
+                    $"cd -- {repo} && docker compose -f {compose} up -d --no-recreate{(request.DownloadsPrebuiltImages || request.BuildSequentially && request.BuildImages ? " --no-build" : "")}{serviceArguments}",
                     TimeSpan.FromMinutes(10),
                     true));
             }
 
-            var buildFlag = request.BuildImages ? (request.BuildSequentially ? " --no-build" : " --build") : string.Empty;
+            var buildFlag = request.BuildImages
+                ? (request.BuildSequentially ? " --no-build" : " --build")
+                : request.DownloadsPrebuiltImages ? " --no-build" : string.Empty;
             var noDepsFlag = isolateServices ? " --no-deps" : string.Empty;
             commands.Add((
                 "compose_up",
@@ -209,6 +242,19 @@ public sealed class ComposeDeploymentService(ISshCommandExecutor ssh) : ICompose
                 "docker builder prune -f",
                 TimeSpan.FromMinutes(3),
                 false));
+
+            if (prebuilt is not null)
+            {
+                // Quita las versiones anteriores de las imágenes del proyecto. Docker rechaza borrar las que sigan en uso.
+                commands.Add((
+                    "image_prune",
+                    "Quitar imágenes de versiones anteriores",
+                    $"cd -- {repo} && docker compose -f {compose} --profile '*' config --images | grep -F \":${prebuilt.TagVariable}\" | while read -r image; do "
+                        + $"docker image ls \"${{image%:*}}\" --format '{{{{.Repository}}}}:{{{{.Tag}}}}' | grep -vF \":${prebuilt.TagVariable}\" | while read -r old; do "
+                        + "if docker image rm \"$old\" >/dev/null 2>&1; then echo \"Quitada $old\"; fi; done; done",
+                    TimeSpan.FromMinutes(3),
+                    false));
+            }
         }
 
         for (var index = 0; index < commands.Count; index++)
@@ -254,7 +300,7 @@ public sealed class ComposeDeploymentService(ISshCommandExecutor ssh) : ICompose
 
             var stepRequest = new SshCommandRequest(
                 request.Server,
-                "export NO_COLOR=1 COMPOSE_ANSI=never BUILDKIT_PROGRESS=plain;\n" + commandText,
+                environment + commandText,
                 step.Timeout,
                 OutputChunkReceived: onChunk);
 
@@ -262,7 +308,7 @@ public sealed class ComposeDeploymentService(ISshCommandExecutor ssh) : ICompose
             if (request.DetachLongSteps && !IdempotentStepCodes.Contains(step.Code))
             {
                 // Sin el envoltorio de modo ahorro: el resultado ya viene por consultas y aquí se recorta la salida.
-                var detachedCommand = "export NO_COLOR=1 COMPOSE_ANSI=never BUILDKIT_PROGRESS=plain;\n" + guardedCommand;
+                var detachedCommand = environment + guardedCommand;
                 void Status(string message)
                 {
                     terminal.Append($"\n[{message}]\n");
@@ -473,7 +519,8 @@ public sealed class ComposeDeploymentService(ISshCommandExecutor ssh) : ICompose
             .Replace("{{compose}}", DeploymentPreflightService.ShellQuote(request.ComposeFile.Trim()), StringComparison.Ordinal)
             .Replace("{{repository}}", DeploymentPreflightService.ShellQuote(request.RemoteRepositoryPath.Trim().TrimEnd('/')), StringComparison.Ordinal)
             .Replace("{{branch}}", DeploymentPreflightService.ShellQuote(request.Branch.Trim()), StringComparison.Ordinal)
-            .Replace("{{input}}", DeploymentPreflightService.ShellQuote(operation.Input ?? string.Empty), StringComparison.Ordinal);
+            .Replace("{{input}}", DeploymentPreflightService.ShellQuote(operation.Input ?? string.Empty), StringComparison.Ordinal)
+            .Replace("{{build}}", request.BuildImages ? "--build" : string.Empty, StringComparison.Ordinal);
 
         var unresolved = UnresolvedToken.Match(command);
         if (unresolved.Success)

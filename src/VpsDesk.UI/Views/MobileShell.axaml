@@ -74,7 +74,8 @@
           <TextBlock Text="&#9776;" FontSize="20" />
         </Button>
         <TextBlock Grid.Column="1" Text="{Binding LocalizedHeaderTitle}"
-                    FontSize="16" FontWeight="SemiBold"
+                    FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Headline}"
+                    LetterSpacing="{DynamicResource Deco.LetterSpacing}"
                     VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="2,0,8,0" />
         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="0,0,14,0">
           <!-- solo con el teclado abierto: lo cierra y devuelve los botones que se ocultaron -->
@@ -94,6 +95,10 @@
     <!-- contenido -->
     <views:MobilePageHost Grid.Row="1" />
 
+    <!-- filo de color bajo la barra (solo en temas que lo usan) -->
+    <Border Grid.Row="1" VerticalAlignment="Top" IsHitTestVisible="False"
+            Height="{DynamicResource Deco.LineHeight}" Background="{DynamicResource Brush.Deco.Line}" />
+
     <!-- scrim -->
     <Border x:Name="Scrim" Classes="scrim" Grid.RowSpan="2" Background="#000000"
             PointerPressed="OnScrimPointerPressed" />
@@ -112,7 +117,7 @@
             <StackPanel>
               <TextBlock Text="SERVIDOR" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Brush.Text.Tertiary}" />
               <TextBlock Text="{Binding SelectedServerName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-              <TextBlock Text="{Binding ConnectionStatus}" FontSize="10" Foreground="{DynamicResource Brush.Text.Tertiary}" />
+              <TextBlock Text="{Binding ConnectionStatus, Converter={x:Static conv:DisplayNameConverter.Instance}}" FontSize="10" Foreground="{DynamicResource Brush.Text.Tertiary}" />
             </StackPanel>
             <Ellipse Grid.Column="1" Width="8" Height="8" VerticalAlignment="Center"
                      Fill="{Binding ConnectionStatus, Converter={StaticResource ConnectionToBrush}}" />

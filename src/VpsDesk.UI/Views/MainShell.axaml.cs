@@ -15,6 +15,7 @@ public partial class MainShell : UserControl
     public MainShell()
     {
         InitializeComponent();
+        ThemeRelayout.Attach(this);
 
         Loaded += async (_, _) => await _telemetry.StartAsync(DataContext);
         Unloaded += async (_, _) => await _telemetry.StopAsync();

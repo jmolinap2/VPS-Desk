@@ -13,7 +13,11 @@
     MainShell de escritorio (sidebar fija de 250px, que no entra en una
     pantalla de teléfono).
   -->
-  <LayoutTransformControl LayoutTransform="{DynamicResource Ui.Scale}">
-    <views:MobileShell />
-  </LayoutTransformControl>
+  <Panel>
+    <LayoutTransformControl LayoutTransform="{DynamicResource Ui.Scale}">
+      <views:MobileShell />
+    </LayoutTransformControl>
+    <views:ScanlineOverlay />
+    <views:BootOverlay />
+  </Panel>
 </UserControl>

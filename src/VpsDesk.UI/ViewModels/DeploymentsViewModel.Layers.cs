@@ -104,6 +104,7 @@ public partial class DeploymentsViewModel : VpsDesk.Desktop.Services.IBackDismis
     /// </summary>
     public bool TryDismissTopLayer()
     {
+        if (IsAbortConfirmationOpen) { CancelAbortRequest(); return true; }
         if (IsOperationFeedbackModalOpen) { CloseOperationFeedbackModal(); return true; }
         if (HasPendingSnapshotAction) { CancelSnapshotAction(); return true; }
         if (HasPendingDatabaseRestore) { CancelDatabaseRestore(); return true; }

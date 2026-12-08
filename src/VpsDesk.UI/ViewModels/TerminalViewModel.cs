@@ -1,8 +1,8 @@
-using System.Text.RegularExpressions;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using VpsDesk.Application.Abstractions;
+using VpsDesk.Application.Terminal;
 using VpsDesk.Domain.Servers;
 using VpsDesk.Desktop.Services;
 
@@ -10,9 +10,6 @@ namespace VpsDesk.Desktop.ViewModels;
 
 public partial class TerminalViewModel : ObservableObject, IAsyncDisposable
 {
-    private static readonly Regex AnsiCsiRegex = new("\\x1B\\[[0-?]*[ -/]*[@-~]", RegexOptions.Compiled);
-    private static readonly Regex AnsiOscRegex = new("\\x1B\\][^\\x07]*(?:\\x07|\\x1B\\\\)", RegexOptions.Compiled);
-
     private readonly IInteractiveTerminalService _terminalService;
     private readonly Func<ServerProfile?> _serverAccessor;
     private readonly Func<string?> _secretAccessor;
@@ -21,7 +18,7 @@ public partial class TerminalViewModel : ObservableObject, IAsyncDisposable
     private int _historyIndex;
     private string? _pendingMultilineCommand;
 
-    [ObservableProperty] private string _terminalOutput = string.Empty;
+    [ObservableProperty] private bool _hasOutput;
     [ObservableProperty] private string _commandText = string.Empty;
     [ObservableProperty] private string _statusMessage = "Terminal desconectado.";
     [ObservableProperty] private bool _isConnected;
@@ -31,6 +28,14 @@ public partial class TerminalViewModel : ObservableObject, IAsyncDisposable
     [ObservableProperty] private int _fontSize = 14;
     [ObservableProperty] private int _scrollbackLines = 5000;
     [ObservableProperty] private bool _confirmMultilinePaste = true;
+
+    /// <summary>La salida con sus colores. La vista la dibuja cuando llega <see cref="OutputChanged"/>.</summary>
+    public AnsiTerminalBuffer Output { get; } = new();
+
+    public event EventHandler? OutputChanged;
+
+    /// <summary>Ficha del servidor que se imprime al conectar (con colores ANSI).</summary>
+    public Func<ServerProfile, string>? ServerCard { get; set; }
 
     public bool IsProduction => _serverAccessor()?.Environment == ServerEnvironment.Production;
     public string ActiveServerLabel => _serverAccessor()?.Name ?? "Sin servidor activo";
@@ -55,7 +60,8 @@ public partial class TerminalViewModel : ObservableObject, IAsyncDisposable
         FontSize = Math.Clamp(fontSize, 11, 22);
         ScrollbackLines = Math.Clamp(scrollbackLines, 1000, 20000);
         ConfirmMultilinePaste = confirmMultilinePaste;
-        TrimScrollback();
+        Output.MaxLines = ScrollbackLines;
+        NotifyOutput();
     }
 
     public async Task ConnectIfNeededAsync()
@@ -92,7 +98,7 @@ public partial class TerminalViewModel : ObservableObject, IAsyncDisposable
             _session.OutputReceived += HandleOutputReceived;
             IsConnected = true;
             StatusMessage = $"Conectado a {server.Name}. La sesión no se registra en el historial de operaciones.";
-            AppendOutput($"\r\n[SSH conectado a {server.Username}@{server.Host}]\r\n");
+            AppendOutput(ServerCard?.Invoke(server) ?? $"\r\n[SSH conectado a {server.Username}@{server.Host}]\r\n");
         }
         catch (Exception ex)
         {
@@ -179,7 +185,8 @@ public partial class TerminalViewModel : ObservableObject, IAsyncDisposable
     [RelayCommand]
     private void ClearTerminal()
     {
-        TerminalOutput = string.Empty;
+        Output.Clear();
+        NotifyOutput();
         StatusMessage = IsConnected ? "Salida local limpiada; la sesión SSH sigue conectada." : "Salida local limpiada.";
     }
 
@@ -193,7 +200,8 @@ public partial class TerminalViewModel : ObservableObject, IAsyncDisposable
     public async Task ResetForServerChangeAsync()
     {
         await DisconnectCoreAsync(clearStatus: false);
-        TerminalOutput = string.Empty;
+        Output.Clear();
+        NotifyOutput();
         CommandText = string.Empty;
         _history.Clear();
         _historyIndex = 0;
@@ -244,17 +252,14 @@ public partial class TerminalViewModel : ObservableObject, IAsyncDisposable
     private void AppendOutput(string text)
     {
         if (string.IsNullOrEmpty(text)) return;
-        var clean = AnsiOscRegex.Replace(AnsiCsiRegex.Replace(text, string.Empty), string.Empty);
-        TerminalOutput += clean;
-        TrimScrollback();
+        Output.Append(text);
+        NotifyOutput();
     }
 
-    private void TrimScrollback()
+    private void NotifyOutput()
     {
-        if (string.IsNullOrEmpty(TerminalOutput)) return;
-        var lines = TerminalOutput.Split('\n');
-        if (lines.Length <= ScrollbackLines) return;
-        TerminalOutput = string.Join('\n', lines[^ScrollbackLines..]);
+        HasOutput = !Output.IsEmpty;
+        OutputChanged?.Invoke(this, EventArgs.Empty);
     }
 
     private async Task DisconnectCoreAsync(bool clearStatus)

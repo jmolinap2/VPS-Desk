@@ -17,7 +17,10 @@ public partial class MainWindowViewModel
         _terminalModule = new TerminalViewModel(
             terminalService,
             () => _server,
-            () => _activeSecret);
+            () => _activeSecret)
+        {
+            ServerCard = BuildServerCard
+        };
 
         PropertyChanged += HandleTerminalNavigation;
         OnPropertyChanged(nameof(TerminalModule));

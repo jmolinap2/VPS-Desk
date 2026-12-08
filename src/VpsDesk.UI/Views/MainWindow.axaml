@@ -11,7 +11,11 @@
         MinWidth="980"
         MinHeight="640"
         FontFamily="{DynamicResource Font.Ui}">
-  <LayoutTransformControl LayoutTransform="{DynamicResource Ui.Scale}">
-    <views:MainShell />
-  </LayoutTransformControl>
+  <Panel>
+    <LayoutTransformControl LayoutTransform="{DynamicResource Ui.Scale}">
+      <views:MainShell />
+    </LayoutTransformControl>
+    <views:ScanlineOverlay />
+    <views:BootOverlay />
+  </Panel>
 </Window>

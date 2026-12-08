@@ -1,38 +1,25 @@
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Input.Platform;
+using Avalonia.Interactivity;
+using VpsDesk.Desktop.Localization;
 using VpsDesk.Desktop.ViewModels;
 
 namespace VpsDesk.Desktop.Views;
 
 public partial class TerminalView : UserControl
 {
-    private TerminalViewModel? _subscribedViewModel;
-
     public TerminalView()
     {
         InitializeComponent();
-        DataContextChanged += (_, _) => WireViewModel();
-        AttachedToVisualTree += (_, _) => WireViewModel();
     }
 
-    private void WireViewModel()
+    // Copia todo el historial de la sesión, también lo que ya no se dibuja.
+    private async void OnCopyClick(object? sender, RoutedEventArgs e)
     {
-        if (_subscribedViewModel != null)
-        {
-            _subscribedViewModel.PropertyChanged -= ViewModelOnPropertyChanged;
-        }
-
-        _subscribedViewModel = DataContext as TerminalViewModel;
-        if (_subscribedViewModel != null)
-        {
-            _subscribedViewModel.PropertyChanged += ViewModelOnPropertyChanged;
-        }
-    }
-
-    private void ViewModelOnPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName != nameof(TerminalViewModel.TerminalOutput)) return;
-        OutputBox.CaretIndex = OutputBox.Text?.Length ?? 0;
+        if (DataContext is not TerminalViewModel vm || TopLevel.GetTopLevel(this)?.Clipboard is not { } clipboard) return;
+        await clipboard.SetTextAsync(vm.Output.ToPlainText());
+        vm.StatusMessage = LocalizationService.T("Terminal_Copied");
     }
 
     private async void CommandInput_OnKeyDown(object? sender, KeyEventArgs e)

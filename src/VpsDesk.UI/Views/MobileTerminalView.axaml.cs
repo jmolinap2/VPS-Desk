@@ -1,39 +1,25 @@
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Input.Platform;
+using Avalonia.Interactivity;
+using VpsDesk.Desktop.Localization;
 using VpsDesk.Desktop.ViewModels;
 
 namespace VpsDesk.Desktop.Views;
 
 public partial class MobileTerminalView : UserControl
 {
-    private TerminalViewModel? _subscribedViewModel;
-
     public MobileTerminalView()
     {
         InitializeComponent();
-        DataContextChanged += (_, _) => WireViewModel();
-        AttachedToVisualTree += (_, _) => WireViewModel();
     }
 
-    private void WireViewModel()
+    // Copia todo el historial de la sesión, también lo que ya no se dibuja.
+    private async void OnCopyClick(object? sender, RoutedEventArgs e)
     {
-        if (_subscribedViewModel != null)
-        {
-            _subscribedViewModel.PropertyChanged -= ViewModelOnPropertyChanged;
-        }
-
-        _subscribedViewModel = DataContext as TerminalViewModel;
-        if (_subscribedViewModel != null)
-        {
-            _subscribedViewModel.PropertyChanged += ViewModelOnPropertyChanged;
-        }
-    }
-
-    // Mantiene visible la última línea cuando llega salida nueva.
-    private void ViewModelOnPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName != nameof(TerminalViewModel.TerminalOutput)) return;
-        OutputBox.CaretIndex = OutputBox.Text?.Length ?? 0;
+        if (DataContext is not TerminalViewModel vm || TopLevel.GetTopLevel(this)?.Clipboard is not { } clipboard) return;
+        await clipboard.SetTextAsync(vm.Output.ToPlainText());
+        vm.StatusMessage = LocalizationService.T("Terminal_Copied");
     }
 
     // Misma lógica que la terminal de escritorio: Enter envía, flechas navegan el historial

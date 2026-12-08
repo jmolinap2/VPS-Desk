@@ -136,6 +136,12 @@ public partial class SettingsViewModel
         set => Change(_preferences with { PauseRefreshInBackground = value });
     }
 
+    public bool StartupAnimation
+    {
+        get => _preferences.StartupAnimation;
+        set => Change(_preferences with { StartupAnimation = value });
+    }
+
     private void Change(VpsDeskSettings next, bool appearance = false)
     {
         if (next == _preferences) return;
@@ -160,7 +166,7 @@ public partial class SettingsViewModel
                      nameof(SelectedTheme), nameof(SelectedMode), nameof(SelectedAccent), nameof(SelectedButtonStyle),
                      nameof(SelectedShape), nameof(SelectedDensity), nameof(SelectedSize), nameof(SelectedRefresh),
                      nameof(SelectedMetered), nameof(PauseRefreshInBackground), nameof(ThemeHasLight),
-                     nameof(RefreshIntervalSeconds), nameof(RefreshHint)
+                     nameof(RefreshIntervalSeconds), nameof(RefreshHint), nameof(StartupAnimation)
                  })
         {
             OnPropertyChanged(name);

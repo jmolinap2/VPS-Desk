@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="using:VpsDesk.Desktop.Views"
              xmlns:vm="using:VpsDesk.Desktop.ViewModels"
              x:Class="VpsDesk.Desktop.Views.TerminalView"
              x:DataType="vm:TerminalViewModel" Background="{DynamicResource Brush.Canvas}" Foreground="{DynamicResource Brush.Text.Primary}">
@@ -29,10 +30,11 @@
         <!-- WrapPanel en vez de StackPanel horizontal: en pantallas angostas
              los 4 botones pasan a una segunda fila en vez de cortarse. -->
         <WrapPanel>
-          <Button Content="{DynamicResource Ui_Connect}" Command="{Binding ConnectCommand}" IsEnabled="{Binding !IsConnected}" Margin="0,0,8,8" />
-          <Button Content="{DynamicResource Ui_Disconnect}" Command="{Binding DisconnectCommand}" IsEnabled="{Binding IsConnected}" Margin="0,0,8,8" />
-          <Button Content="Ctrl+C" Command="{Binding SendInterruptCommand}" IsEnabled="{Binding IsConnected}" Margin="0,0,8,8" />
-          <Button Content="{DynamicResource Logs_Clear}" Command="{Binding ClearTerminalCommand}" Margin="0,0,0,8" />
+          <Button Classes="btn-primary" Content="{DynamicResource Ui_Connect}" Command="{Binding ConnectCommand}" IsEnabled="{Binding !IsConnected}" Margin="0,0,8,8" />
+          <Button Classes="btn-secondary" Content="{DynamicResource Ui_Disconnect}" Command="{Binding DisconnectCommand}" IsEnabled="{Binding IsConnected}" Margin="0,0,8,8" />
+          <Button Classes="btn-secondary" Content="Ctrl+C" Command="{Binding SendInterruptCommand}" IsEnabled="{Binding IsConnected}" Margin="0,0,8,8" />
+          <Button Classes="btn-secondary" Content="{DynamicResource Logs_Clear}" Command="{Binding ClearTerminalCommand}" Margin="0,0,8,8" />
+          <Button Classes="btn-secondary" Content="{DynamicResource Terminal_Copy}" IsEnabled="{Binding HasOutput}" Click="OnCopyClick" Margin="0,0,0,8" />
         </WrapPanel>
       </StackPanel>
     </Border>
@@ -50,17 +52,7 @@
             </StackPanel>
           </Grid>
         </Border>
-      <TextBox Grid.Row="1" Foreground="{DynamicResource Brush.Terminal.Text}" CaretBrush="{DynamicResource Brush.Terminal.Accent}" Padding="12" x:Name="OutputBox"
-               Text="{Binding TerminalOutput}"
-               IsReadOnly="True"
-               AcceptsReturn="True"
-               TextWrapping="NoWrap"
-               FontFamily="{DynamicResource Font.Mono}"
-               FontSize="{Binding FontSize}"
-               Background="Transparent"
-               BorderThickness="0"
-               ScrollViewer.HorizontalScrollBarVisibility="Auto"
-               ScrollViewer.VerticalScrollBarVisibility="Auto" />
+      <views:TerminalOutputView Grid.Row="1" />
       </Grid>
     </Border>
 
@@ -75,7 +67,7 @@
                FontSize="{Binding FontSize}"
                KeyDown="CommandInput_OnKeyDown"
                IsEnabled="{Binding IsConnected}" />
-      <Button Grid.Column="2" Content="{DynamicResource Ui_Send}" Command="{Binding SendCommand}" />
+      <Button Grid.Column="2" Classes="btn-primary" Content="{DynamicResource Ui_Send}" Command="{Binding SendCommand}" />
     </Grid>
 
     <Border Grid.Row="4" Background="{DynamicResource Brush.Warning.Subtle}" BorderBrush="{DynamicResource Brush.Warning}" BorderThickness="1" CornerRadius="{DynamicResource Radius.S}" Padding="12"
@@ -86,8 +78,8 @@
           <TextBlock Text="{Binding PendingMultilineMessage}" Foreground="{DynamicResource Brush.Text.Primary}" TextWrapping="Wrap" />
         </StackPanel>
         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-          <Button Content="{DynamicResource Common_Cancel}" Command="{Binding CancelMultilinePasteCommand}" />
-          <Button Content="{DynamicResource Ui_SendAnyway}" Command="{Binding ConfirmMultilinePasteCommand}" />
+          <Button Classes="btn-secondary" Content="{DynamicResource Common_Cancel}" Command="{Binding CancelMultilinePasteCommand}" />
+          <Button Classes="btn-primary" Content="{DynamicResource Ui_SendAnyway}" Command="{Binding ConfirmMultilinePasteCommand}" />
         </StackPanel>
       </Grid>
     </Border>

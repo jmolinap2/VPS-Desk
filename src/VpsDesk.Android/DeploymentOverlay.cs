@@ -298,8 +298,9 @@ internal static class DeploymentOverlay
 
             var panel = new DeploymentStatusPanel(context, OpenApp);
             var background = new GradientDrawable();
-            background.SetColor(Color.ParseColor("#0F1722"));
-            background.SetCornerRadius(Dp(20));
+            background.SetColor(BubbleTheme.Surface);
+            background.SetCornerRadius(Dp(BubbleTheme.CornerDp));
+            background.SetStroke(Dp(1), BubbleTheme.Edge);
             panel.Background = background;
             panel.ClipToOutline = true;
             panel.Elevation = Dp(8);

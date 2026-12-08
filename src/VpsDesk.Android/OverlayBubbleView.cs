@@ -27,12 +27,12 @@ internal sealed class OverlayBubbleView : View
 
     public OverlayBubbleView(Context context) : base(context)
     {
-        _fill.Color = Color.ParseColor("#E60F1722");
+        _fill.Color = BubbleTheme.Surface;
         _ring.SetStyle(Paint.Style.Stroke);
         _ring.StrokeCap = Paint.Cap.Round;
         _track.SetStyle(Paint.Style.Stroke);
-        _track.Color = Color.ParseColor("#334155");
-        _glyph.Color = Color.White;
+        _track.Color = BubbleTheme.Track;
+        _glyph.Color = BubbleTheme.Text;
         _glyph.TextAlign = Paint.Align.Center;
         _glyph.SetTypeface(Typeface.DefaultBold);
         _tick = Tick;
@@ -101,13 +101,13 @@ internal sealed class OverlayBubbleView : View
         var inset = stroke / 2f + size * 0.05f;
         _arc.Set(cx - size / 2f + inset, cy - size / 2f + inset, cx + size / 2f - inset, cy + size / 2f - inset);
         _ring.StrokeWidth = stroke;
-        _ring.Color = Color.ParseColor(_state switch
+        _ring.Color = _state switch
         {
-            BubbleState.Success => "#22C55E",
-            BubbleState.Warning => "#F59E0B",
-            BubbleState.Failure => "#EF4444",
-            _ => "#38BDF8"
-        });
+            BubbleState.Success => BubbleTheme.Success,
+            BubbleState.Warning => BubbleTheme.Warning,
+            BubbleState.Failure => BubbleTheme.Danger,
+            _ => BubbleTheme.Accent
+        };
         if (_state == BubbleState.Running && _percent <= 0f) canvas.DrawArc(_arc, _angle, 110f, false, _ring);
         else if (_state == BubbleState.Running)
         {

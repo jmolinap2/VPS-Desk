@@ -309,7 +309,7 @@
           <WrapPanel Grid.Row="3">
             <Button Classes="btn-secondary" Content="Pausar" Command="{Binding PauseDeploymentCommand}" IsVisible="{Binding CanPauseDeployment}" Margin="0,0,8,0" />
              <Button Classes="btn-primary" Content="Continuar" Command="{Binding ResumeDeploymentCommand}" IsVisible="{Binding CanResumeDeployment}" Margin="0,0,8,0" />
-             <Button Classes="btn-danger prominent" Content="Detener despliegue" Command="{Binding AbortDeploymentCommand}"
+             <Button Classes="btn-danger prominent" Content="Detener despliegue" Command="{Binding RequestAbortDeploymentCommand}"
                     IsVisible="{Binding CanAbortDeployment}" Margin="0,0,8,0" HorizontalAlignment="Left" />
             <Button Classes="btn-primary" Content="{DynamicResource Common_Close}"
                     Command="{Binding ClosePostflightModalCommand}" />
@@ -373,6 +373,22 @@
             </Grid>
           </Panel>
         </Grid>
+      </Border>
+    </Border>
+
+    <!-- ═══════════ Confirmar que se detiene el pase (encima de todo) ═══════════ -->
+    <Border Classes="modal-scrim" Classes.open="{Binding IsAbortConfirmationOpen}" PointerPressed="OnScrimPressed">
+      <Border Classes="modal-card">
+        <StackPanel Spacing="16">
+          <TextBlock Classes="t-title" Text="{DynamicResource Deployments_AbortTitle}" TextWrapping="Wrap" />
+          <TextBlock Classes="t-body" Text="{DynamicResource Deployments_AbortMessage}" TextWrapping="Wrap" />
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+            <Button Classes="btn-secondary" HorizontalAlignment="Stretch" Content="{DynamicResource Deployments_AbortKeep}"
+                    Command="{Binding CancelAbortRequestCommand}" />
+            <Button Grid.Column="1" Classes="btn-danger" HorizontalAlignment="Stretch" Content="{DynamicResource Deployments_AbortConfirm}"
+                    Command="{Binding ConfirmAbortCommand}" />
+          </Grid>
+        </StackPanel>
       </Border>
     </Border>
 

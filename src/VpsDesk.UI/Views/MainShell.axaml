@@ -22,7 +22,7 @@
             <StackPanel>
               <TextBlock Text="SERVIDOR" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Brush.Text.Tertiary}" />
               <TextBlock Text="{Binding SelectedServerName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-              <TextBlock Text="{Binding ConnectionStatus}" FontSize="10" Foreground="{DynamicResource Brush.Text.Tertiary}" />
+              <TextBlock Text="{Binding ConnectionStatus, Converter={x:Static conv:DisplayNameConverter.Instance}}" FontSize="10" Foreground="{DynamicResource Brush.Text.Tertiary}" />
             </StackPanel>
             <Ellipse Grid.Column="1" Width="8" Height="8" VerticalAlignment="Center"
                      Fill="{Binding ConnectionStatus, Converter={StaticResource ConnectionToBrush}}" />
@@ -90,14 +90,16 @@
             <TextBlock Text="{Binding CompatibilityLabel}" FontSize="11" FontWeight="SemiBold" />
           </Border>
           <Border Background="{DynamicResource Brush.Surface.Inset}" CornerRadius="{DynamicResource Radius.M}" Padding="10,5">
-            <TextBlock Text="{Binding ConnectionStatus}" FontSize="11" FontWeight="SemiBold" />
+            <TextBlock Text="{Binding ConnectionStatus, Converter={x:Static conv:DisplayNameConverter.Instance}}" FontSize="11" FontWeight="SemiBold" />
           </Border>
-          <Button Content="{DynamicResource Common_Refresh}" Command="{Binding RefreshCommand}" IsVisible="{Binding IsDashboardPage}" />
+          <Button Classes="btn-secondary" Content="{DynamicResource Common_Refresh}" Command="{Binding RefreshCommand}" IsVisible="{Binding IsDashboardPage}" />
         </StackPanel>
       </Grid>
     </Border>
 
     <views:PageHost Grid.Column="1" Grid.Row="1" />
+    <Border Grid.Column="1" Grid.Row="1" VerticalAlignment="Top" IsHitTestVisible="False"
+            Height="{DynamicResource Deco.LineHeight}" Background="{DynamicResource Brush.Deco.Line}" />
 
     <!-- avisos flotantes: esquina superior derecha, bajo la barra de título -->
     <views:ToastHost Grid.Column="1" Grid.Row="1" Width="400" Margin="0,14,18,0"

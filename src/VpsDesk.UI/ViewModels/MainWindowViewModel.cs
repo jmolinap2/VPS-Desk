@@ -26,13 +26,13 @@ public partial class MainWindowViewModel : ObservableObject
 
     [ObservableProperty] private string _selectedServerName = LocalizationService.T("Common_NoServerSelected");
     [ObservableProperty] private string _connectionStatus = "Not checked";
-    [ObservableProperty] private string _compatibilityLabel = "Compatibility unknown";
+    [ObservableProperty] private string _compatibilityLabel = LocalizationService.T("Compat_Unknown");
     [ObservableProperty] private string _dockerStatus = "Unknown";
     [ObservableProperty] private string _nginxStatus = "Unknown";
     [ObservableProperty] private string _lastChecked = LocalizationService.T("Common_Never");
-    [ObservableProperty] private string _loadSummary = "Load -- / -- / --";
-    [ObservableProperty] private string _memorySummary = "Awaiting connection";
-    [ObservableProperty] private string _networkSummary = "Network RX/TX --";
+    [ObservableProperty] private string _loadSummary = LocalizationService.T("Dashboard_Load") + " -- / -- / --";
+    [ObservableProperty] private string _memorySummary = LocalizationService.T("Dashboard_AwaitingData");
+    [ObservableProperty] private string _networkSummary = "RX / TX --";
     [ObservableProperty] private string _statusMessage = "Ready";
     [ObservableProperty] private double _cpuUsage;
     [ObservableProperty] private double _memoryUsage;
@@ -328,7 +328,7 @@ public partial class MainWindowViewModel : ObservableObject
         SelectedPage = "Dashboard";
         HeaderTitle = "Dashboard";
         HeaderSubtitle = "Overview of the selected Linux VPS";
-        StatusMessage = "Server activated. Press Refresh to run compatibility checks and telemetry.";
+        StatusMessage = LocalizationService.T("Dashboard_Activated");
         Toast.Success($"«{_server.Name}» es ahora el servidor activo. Pulsa Actualizar para comprobar la conexión.", "Servidor activado");
         RefreshCommand.NotifyCanExecuteChanged();
     }
@@ -368,7 +368,7 @@ public partial class MainWindowViewModel : ObservableObject
         var secret = _activeSecret;
         var checkingMetrics = false;
         IsRefreshing = true;
-        if (!periodic) StatusMessage = "Checking SSH and server capabilities...";
+        if (!periodic) StatusMessage = LocalizationService.T("Dashboard_Checking");
 
         try
         {
@@ -405,16 +405,16 @@ public partial class MainWindowViewModel : ObservableObject
             CompatibilityLabel = compatibility.Level switch
             {
                 CompatibilityLevel.Certified => $"{_server.ProviderLabel?.ToUpperInvariant()} · CERTIFIED",
-                CompatibilityLevel.Compatible => "GENERIC LINUX · COMPATIBLE",
-                CompatibilityLevel.Partial => "PARTIAL COMPATIBILITY",
-                CompatibilityLevel.Unsupported => "UNSUPPORTED",
-                _ => "COMPATIBILITY UNKNOWN"
+                CompatibilityLevel.Compatible => LocalizationService.T("Compat_Compatible"),
+                CompatibilityLevel.Partial => LocalizationService.T("Compat_Partial"),
+                CompatibilityLevel.Unsupported => LocalizationService.T("Compat_Unsupported"),
+                _ => LocalizationService.T("Compat_Unknown")
             };
 
             DockerStatus = CapabilityText(compatibility, ServerCapability.Docker);
             NginxStatus = CapabilityText(compatibility, ServerCapability.Nginx);
 
-            if (!periodic) StatusMessage = "Reading live telemetry...";
+            if (!periodic) StatusMessage = LocalizationService.T("Dashboard_Reading");
             checkingMetrics = true;
             var metrics = await _probe.ReadMetricsAsync(server, secret);
             if (!ReferenceEquals(_server, server)) return;
@@ -457,7 +457,7 @@ public partial class MainWindowViewModel : ObservableObject
         MemoryUsage = Math.Clamp(metrics.MemoryUsagePercent, 0, 100);
         DiskUsage = Math.Clamp(metrics.DiskUsagePercent, 0, 100);
         Uptime = FormatUptime(metrics.Uptime);
-        LoadSummary = $"Load {metrics.Load1:F2} / {metrics.Load5:F2} / {metrics.Load15:F2}";
+        LoadSummary = $"{LocalizationService.T("Dashboard_Load")} {metrics.Load1:F2} / {metrics.Load5:F2} / {metrics.Load15:F2}";
         MemorySummary = $"{FormatBytes(metrics.MemoryUsedBytes)} / {FormatBytes(metrics.MemoryTotalBytes)}";
         NetworkSummary = $"RX {FormatRate(metrics.NetworkRxBytesPerSecond)} · TX {FormatRate(metrics.NetworkTxBytesPerSecond)}";
 
@@ -567,7 +567,7 @@ public partial class MainWindowViewModel : ObservableObject
         {
             SelectedServerName = LocalizationService.T("Common_NoServerSelected");
             ConnectionStatus = "Offline";
-            CompatibilityLabel = "Compatibility unknown";
+            CompatibilityLabel = LocalizationService.T("Compat_Unknown");
             return;
         }
 
@@ -577,9 +577,8 @@ public partial class MainWindowViewModel : ObservableObject
     }
 
     private static string ProviderPendingLabel(ServerProfile server)
-        => string.Equals(server.ProviderLabel, "Hostinger", StringComparison.OrdinalIgnoreCase)
-            ? "HOSTINGER · PENDING CHECK"
-            : "GENERIC LINUX · PENDING CHECK";
+        => (string.Equals(server.ProviderLabel, "Hostinger", StringComparison.OrdinalIgnoreCase) ? "HOSTINGER" : "LINUX")
+            + " · " + LocalizationService.T("Compat_Pending");
 
     private static string CapabilityText(CompatibilitySnapshot snapshot, ServerCapability capability)
     {

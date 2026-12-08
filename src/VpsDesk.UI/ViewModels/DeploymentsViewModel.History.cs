@@ -142,6 +142,26 @@ public partial class DeploymentsViewModel
         OnPropertyChanged(nameof(CanAbortDeployment));
     }
 
+    // Detener un pase a mitad no se deshace: el botón de la app pregunta antes. La burbuja y la
+    // notificación ya piden su propia confirmación y llaman directamente a AbortDeployment.
+    [ObservableProperty] private bool _isAbortConfirmationOpen;
+
+    [RelayCommand]
+    private void RequestAbortDeployment()
+    {
+        if (CanAbortDeployment) IsAbortConfirmationOpen = true;
+    }
+
+    [RelayCommand]
+    private void CancelAbortRequest() => IsAbortConfirmationOpen = false;
+
+    [RelayCommand]
+    private void ConfirmAbort()
+    {
+        IsAbortConfirmationOpen = false;
+        AbortDeployment();
+    }
+
     [RelayCommand]
     private void AbortDeployment()
     {
@@ -195,6 +215,7 @@ public partial class DeploymentsViewModel
         OnPropertyChanged(nameof(CanRestoreDeploymentSnapshot));
         NotifyReportAvailability();
         UpdateElapsedTimer(value);
+        if (!value) IsAbortConfirmationOpen = false;
     }
 
     // La consola solo dibuja las últimas líneas: medir y pintar cientos de KB en cada cambio era lo que más pesaba.

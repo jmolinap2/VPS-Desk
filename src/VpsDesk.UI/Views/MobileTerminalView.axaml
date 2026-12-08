@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="using:VpsDesk.Desktop.Views"
              xmlns:vm="using:VpsDesk.Desktop.ViewModels"
              Classes="mature" x:Class="VpsDesk.Desktop.Views.MobileTerminalView"
              x:DataType="vm:TerminalViewModel" Background="{DynamicResource Brush.Canvas}" Foreground="{DynamicResource Brush.Text.Primary}">
@@ -72,7 +73,7 @@
     <Border Classes="terminal-frame">
       <Grid RowDefinitions="Auto,*">
         <Border Classes="terminal-header">
-          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+          <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
             <TextBlock Text="SSH" FontFamily="{DynamicResource Font.Mono}" FontSize="{DynamicResource Font.Size.12}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Terminal.Secondary}" VerticalAlignment="Center" />
             <TextBlock Grid.Column="1" Text="{Binding ActiveServerLabel}" FontFamily="{DynamicResource Font.Mono}" FontSize="{DynamicResource Font.Size.12}" Foreground="{DynamicResource Brush.Terminal.Muted}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
             <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
@@ -80,22 +81,12 @@
               <TextBlock Text="{DynamicResource Ui_Connected}" IsVisible="{Binding IsConnected}" Foreground="{DynamicResource Brush.Terminal.Accent}" FontSize="{DynamicResource Font.Size.11}" />
               <TextBlock Text="{DynamicResource Terminal_Offline}" IsVisible="{Binding !IsConnected}" Foreground="{DynamicResource Brush.Terminal.Muted}" FontSize="{DynamicResource Font.Size.11}" />
             </StackPanel>
+            <Button Grid.Column="3" Classes="terminal-copy" Content="{DynamicResource Terminal_Copy}" IsVisible="{Binding HasOutput}" Click="OnCopyClick" />
           </Grid>
         </Border>
       <Panel Grid.Row="1">
-      <TextBox Foreground="{DynamicResource Brush.Terminal.Text}" CaretBrush="{DynamicResource Brush.Terminal.Accent}" x:Name="OutputBox"
-               Text="{Binding TerminalOutput}"
-               IsReadOnly="True"
-               AcceptsReturn="True" VerticalContentAlignment="Top"
-               TextWrapping="NoWrap"
-               FontFamily="{DynamicResource Font.Mono}"
-               FontSize="{Binding FontSize}"
-               Background="{DynamicResource Brush.Terminal.Background}"
-               BorderThickness="0"
-               Padding="12"
-               ScrollViewer.HorizontalScrollBarVisibility="Auto"
-               ScrollViewer.VerticalScrollBarVisibility="Auto" />
-        <StackPanel IsVisible="{Binding TerminalOutput, Converter={x:Static StringConverters.IsNullOrEmpty}}"
+      <views:TerminalOutputView Background="{DynamicResource Brush.Terminal.Background}" />
+        <StackPanel IsVisible="{Binding !HasOutput}"
                     IsHitTestVisible="False" VerticalAlignment="Center" Spacing="10" Margin="24">
           <Path Classes="icon" Stroke="{DynamicResource Brush.Terminal.Accent}" Data="{StaticResource Icon.Server}" Width="28" Height="28" HorizontalAlignment="Center" />
           <TextBlock Classes="t-body-s" Foreground="{DynamicResource Brush.Terminal.Muted}" Text="{DynamicResource Terminal_EmptyHint}" TextAlignment="Center" TextWrapping="Wrap" />

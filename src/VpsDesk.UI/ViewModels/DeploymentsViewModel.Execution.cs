@@ -588,7 +588,7 @@ public partial class DeploymentsViewModel
         _deployedCommit = recovery.DeployedCommit;
         IsBusy = true;
         CanDeploy = false;
-        ActiveDeploymentSummary = $"{server.Name} ({server.Environment}) · {projectPath}\n"
+        ActiveDeploymentSummary = $"{server.Name} ({VpsDesk.Desktop.Converters.DisplayNameConverter.Label(server.Environment)}) · {projectPath}\n"
             + $"{BuildExecutionSummary()} · Rama: {branch} · Compose: {composeFile}\n"
             + $"Descargar imágenes: {YesNo(request.DownloadsPrebuiltImages || request.PullImages && request.PrebuiltImages is null && request.DeployApplication)} · "
             + $"Construir imágenes: {YesNo(request.BuildImages && request.DeployApplication)} · "

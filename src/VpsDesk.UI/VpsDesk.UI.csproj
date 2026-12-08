@@ -21,5 +21,7 @@
          suelto dentro del APK. -->
     <AvaloniaResource Include="Localization/Languages/**/*.json" />
     <AvaloniaResource Include="Assets/vps-desk.ico" />
+    <!-- Tipografías de los temas Ubuntu, Fedora y Cyberpunk, con su licencia (UFL / OFL) -->
+    <AvaloniaResource Include="Assets/Fonts/**" />
   </ItemGroup>
 </Project>

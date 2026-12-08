@@ -25,10 +25,11 @@
     <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
   </Style>
   <Style Selector="TextBlock.t-headline">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Headline}" />
+    <Setter Property="LetterSpacing" Value="{DynamicResource Deco.LetterSpacing}" />
     <Setter Property="FontSize" Value="16" />
     <Setter Property="LineHeight" Value="22" />
     <Setter Property="FontWeight" Value="SemiBold" />
-    <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
   </Style>
   <Style Selector="TextBlock.t-body">
     <Setter Property="FontSize" Value="14" />
@@ -67,10 +68,18 @@
   <!-- ── Superficies (§4.2) ─────────────────────────────────────────────── -->
   <Style Selector="Border.surface">
     <Setter Property="Background" Value="{DynamicResource Brush.Surface.Card}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border.Card}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Card.Edge}" />
+    <Setter Property="themes:CutCorner.Size" Value="{DynamicResource Card.Cut}" />
     <Setter Property="BorderThickness" Value="{DynamicResource Card.BorderThickness}" />
     <Setter Property="CornerRadius" Value="{DynamicResource Radius.L}" />
     <Setter Property="Padding" Value="{DynamicResource Space.Card}" />
+  </Style>
+  <Style Selector="Button.terminal-copy">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Terminal.Accent}" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="10,4" />
+    <Setter Property="FontSize" Value="12" />
   </Style>
   <Style Selector="Border.surface-inset">
     <Setter Property="Background" Value="{DynamicResource Brush.Surface.Inset}" />

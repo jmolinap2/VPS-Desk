@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:conv="using:VpsDesk.Desktop.Converters"
              xmlns:vm="using:VpsDesk.Desktop.ViewModels"
              xmlns:servers="using:VpsDesk.Domain.Servers"
              xmlns:converters="using:VpsDesk.Desktop.Converters"
@@ -97,12 +98,16 @@
             </StackPanel>
             <StackPanel Grid.Row="2" Grid.Column="1" Margin="0,12,0,0">
               <TextBlock Text="{DynamicResource Servers_Environment}" Foreground="{DynamicResource Brush.Text.Tertiary}" />
-              <ComboBox ItemsSource="{Binding EnvironmentOptions}" SelectedItem="{Binding EditorEnvironment}" />
+              <ComboBox ItemsSource="{Binding EnvironmentOptions}" SelectedItem="{Binding EditorEnvironment}">
+                  <ComboBox.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding ., Converter={x:Static conv:DisplayNameConverter.Instance}}" /></DataTemplate></ComboBox.ItemTemplate>
+                </ComboBox>
             </StackPanel>
 
             <StackPanel Grid.Row="3" Margin="0,12,0,0">
               <TextBlock Text="{DynamicResource Servers_Authentication}" Foreground="{DynamicResource Brush.Text.Tertiary}" />
-              <ComboBox ItemsSource="{Binding AuthenticationOptions}" SelectedItem="{Binding EditorAuthenticationType}" />
+              <ComboBox ItemsSource="{Binding AuthenticationOptions}" SelectedItem="{Binding EditorAuthenticationType}">
+                  <ComboBox.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding ., Converter={x:Static conv:DisplayNameConverter.Instance}}" /></DataTemplate></ComboBox.ItemTemplate>
+                </ComboBox>
             </StackPanel>
             <StackPanel Grid.Row="3" Grid.Column="1" Margin="0,12,0,0">
               <TextBlock Text="{DynamicResource Servers_PrivateKeyPath}" Foreground="{DynamicResource Brush.Text.Tertiary}" />

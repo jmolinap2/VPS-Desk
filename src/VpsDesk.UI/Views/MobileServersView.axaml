@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:conv="using:VpsDesk.Desktop.Converters"
              xmlns:vm="using:VpsDesk.Desktop.ViewModels"
              xmlns:servers="using:VpsDesk.Domain.Servers"
              xmlns:converters="using:VpsDesk.Desktop.Converters"
@@ -160,11 +161,15 @@
             <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
               <StackPanel Spacing="6">
                 <TextBlock Classes="t-label" Text="{DynamicResource Servers_Environment}" />
-                <ComboBox MinHeight="48" ItemsSource="{Binding EnvironmentOptions}" SelectedItem="{Binding EditorEnvironment}" HorizontalAlignment="Stretch" />
+                <ComboBox MinHeight="48" ItemsSource="{Binding EnvironmentOptions}" SelectedItem="{Binding EditorEnvironment}" HorizontalAlignment="Stretch">
+                  <ComboBox.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding ., Converter={x:Static conv:DisplayNameConverter.Instance}}" /></DataTemplate></ComboBox.ItemTemplate>
+                </ComboBox>
               </StackPanel>
               <StackPanel Grid.Column="1" Spacing="6">
                 <TextBlock Classes="t-label" Text="{DynamicResource Servers_Authentication}" />
-                <ComboBox MinHeight="48" ItemsSource="{Binding AuthenticationOptions}" SelectedItem="{Binding EditorAuthenticationType}" HorizontalAlignment="Stretch" />
+                <ComboBox MinHeight="48" ItemsSource="{Binding AuthenticationOptions}" SelectedItem="{Binding EditorAuthenticationType}" HorizontalAlignment="Stretch">
+                  <ComboBox.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding ., Converter={x:Static conv:DisplayNameConverter.Instance}}" /></DataTemplate></ComboBox.ItemTemplate>
+                </ComboBox>
               </StackPanel>
             </Grid>
             <StackPanel Spacing="6">

@@ -277,7 +277,7 @@
                         IsVisible="{Binding CanPauseDeployment}" HorizontalAlignment="Stretch" />
                 <Button Classes="btn-primary" Content="Continuar" Command="{Binding ResumeDeploymentCommand}"
                         IsVisible="{Binding CanResumeDeployment}" HorizontalAlignment="Stretch" />
-                <Button Grid.Column="1" Classes="btn-danger" Content="Detener" Command="{Binding AbortDeploymentCommand}"
+                <Button Grid.Column="1" Classes="btn-danger" Content="Detener" Command="{Binding RequestAbortDeploymentCommand}"
                         IsVisible="{Binding CanAbortDeployment}" HorizontalAlignment="Stretch" />
               </Grid>
               <Button Classes="btn-secondary" Content="{DynamicResource Deployments_Minimize}"
@@ -496,7 +496,7 @@
             <Border Classes="surface-inset">
               <StackPanel Spacing="10">
                 <Grid ColumnDefinitions="110,*"><TextBlock Classes="t-label" Text="{DynamicResource Deployments_Server}" /><TextBlock Grid.Column="1" Classes="t-body-s" Text="{Binding SelectedHistoryEntry.ServerName}" TextWrapping="Wrap" /></Grid>
-                <Grid ColumnDefinitions="110,*"><TextBlock Classes="t-label" Text="{DynamicResource Deployments_Environment}" /><TextBlock Grid.Column="1" Classes="t-body-s" Text="{Binding SelectedHistoryEntry.Environment}" /></Grid>
+                <Grid ColumnDefinitions="110,*"><TextBlock Classes="t-label" Text="{DynamicResource Deployments_Environment}" /><TextBlock Grid.Column="1" Classes="t-body-s" Text="{Binding SelectedHistoryEntry.Environment, Converter={x:Static conv:DisplayNameConverter.Instance}}" /></Grid>
                 <Grid ColumnDefinitions="110,*"><TextBlock Classes="t-label" Text="{DynamicResource Deployments_Repository}" /><TextBlock Grid.Column="1" Classes="t-mono" Text="{Binding SelectedHistoryEntry.RemoteRepositoryPath}" TextWrapping="Wrap" /></Grid>
                 <Grid ColumnDefinitions="110,*"><TextBlock Classes="t-label" Text="{DynamicResource Deployments_Branch}" /><TextBlock Grid.Column="1" Classes="t-body-s" Text="{Binding SelectedHistoryEntry.Branch}" /></Grid>
                 <Grid ColumnDefinitions="110,*"><TextBlock Classes="t-label" Text="{DynamicResource Deployments_Compose}" /><TextBlock Grid.Column="1" Classes="t-mono" Text="{Binding SelectedHistoryEntry.ComposeFile}" TextWrapping="Wrap" /></Grid>

@@ -32,6 +32,19 @@
         <TextBlock Classes="t-body-s" Text="{DynamicResource Appearance_Help}" TextWrapping="Wrap" />
       </StackPanel>
 
+      <StackPanel Spacing="6" IsVisible="{Binding ThemeHasLight}">
+        <TextBlock Classes="t-label" Text="{DynamicResource Appearance_Mode}" />
+        <ListBox Classes="chips" ItemsSource="{Binding ModeOptions}" SelectedItem="{Binding SelectedMode}"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled">
+          <ListBox.ItemsPanel>
+            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+          </ListBox.ItemsPanel>
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:OptionItem"><TextBlock Text="{Binding Label}" /></DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </StackPanel>
+
       <ListBox Classes="tiles" ItemsSource="{Binding ThemeOptions}" SelectedItem="{Binding SelectedTheme}"
                AutomationProperties.Name="{DynamicResource Appearance_Title}"
                ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled">
@@ -54,19 +67,6 @@
           </DataTemplate>
         </ListBox.ItemTemplate>
       </ListBox>
-
-      <StackPanel Spacing="6" IsVisible="{Binding ThemeHasLight}">
-        <TextBlock Classes="t-label" Text="{DynamicResource Appearance_Mode}" />
-        <ListBox Classes="chips" ItemsSource="{Binding ModeOptions}" SelectedItem="{Binding SelectedMode}"
-                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled">
-          <ListBox.ItemsPanel>
-            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
-          </ListBox.ItemsPanel>
-          <ListBox.ItemTemplate>
-            <DataTemplate x:DataType="vm:OptionItem"><TextBlock Text="{Binding Label}" /></DataTemplate>
-          </ListBox.ItemTemplate>
-        </ListBox>
-      </StackPanel>
 
       <StackPanel Spacing="6">
         <TextBlock Classes="t-label" Text="{DynamicResource Appearance_Accent}" />
@@ -136,6 +136,13 @@
             <DataTemplate x:DataType="vm:OptionItem"><TextBlock Text="{Binding Label}" /></DataTemplate>
           </ListBox.ItemTemplate>
         </ListBox>
+      </StackPanel>
+
+      <StackPanel Spacing="8">
+        <ToggleSwitch IsChecked="{Binding StartupAnimation}" Content="{DynamicResource Appearance_Startup}"
+                      OnContent="{x:Null}" OffContent="{x:Null}" />
+        <Button Classes="btn-secondary" HorizontalAlignment="Left" Content="{DynamicResource Appearance_StartupPreview}"
+                Click="OnStartupPreviewClick" />
       </StackPanel>
 
       <StackPanel Spacing="8">

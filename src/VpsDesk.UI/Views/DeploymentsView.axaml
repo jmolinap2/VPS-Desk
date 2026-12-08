@@ -445,7 +445,7 @@
                         <WrapPanel Margin="0,5,0,0">
                           <Button Content="Pausar" Command="{Binding PauseDeploymentCommand}" IsVisible="{Binding CanPauseDeployment}" Classes="btn-secondary" Margin="0,0,8,0" />
                           <Button Content="Continuar" Command="{Binding ResumeDeploymentCommand}" IsVisible="{Binding CanResumeDeployment}" Classes="btn-primary" Margin="0,0,8,0" />
-                          <Button Content="Detener despliegue" Command="{Binding AbortDeploymentCommand}"
+                          <Button Content="Detener despliegue" Command="{Binding RequestAbortDeploymentCommand}"
                                   IsVisible="{Binding CanAbortDeployment}" Classes="btn-danger prominent" HorizontalAlignment="Left" Margin="0,0,8,0" />
                           <Button Content="Reiniciar pase" Command="{Binding RestartDeploymentCommand}"
                                   IsEnabled="{Binding CanRestartDeployment}" Classes="btn-secondary" />
@@ -559,7 +559,7 @@
               <TextBlock Text="Servidor" Foreground="{DynamicResource Brush.Text.Tertiary}" />
               <TextBlock Grid.Column="1" Text="{Binding SelectedHistoryEntry.ServerName}" />
               <TextBlock Grid.Row="1" Text="Entorno" Foreground="{DynamicResource Brush.Text.Tertiary}" />
-              <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding SelectedHistoryEntry.Environment}" />
+              <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding SelectedHistoryEntry.Environment, Converter={x:Static conv:DisplayNameConverter.Instance}}" />
               <TextBlock Grid.Row="2" Text="Repositorio" Foreground="{DynamicResource Brush.Text.Tertiary}" />
               <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding SelectedHistoryEntry.RemoteRepositoryPath}" />
               <TextBlock Grid.Row="3" Text="Rama" Foreground="{DynamicResource Brush.Text.Tertiary}" />

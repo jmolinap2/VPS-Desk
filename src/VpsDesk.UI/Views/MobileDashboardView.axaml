@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="using:VpsDesk.Desktop.Views"
              xmlns:lvc="using:LiveChartsCore.SkiaSharpView.Avalonia"
              xmlns:lvcsv="using:LiveChartsCore.SkiaSharpView"
              xmlns:vm="using:VpsDesk.Desktop.ViewModels"
@@ -47,11 +48,8 @@
             <TextBlock Classes="t-display" FontFeatures="tnum" Text="{Binding CpuUsage, StringFormat={}{0:F0}%}"
                        Foreground="{DynamicResource Brush.Text.Primary}"
                        Margin="0,6,0,6" />
-            <Border Height="6" Background="{DynamicResource Brush.Surface.Inset}" CornerRadius="{DynamicResource Radius.S}" ClipToBounds="True">
-              <ProgressBar Minimum="0" Maximum="100" Value="{Binding CpuUsage}"
-                           Foreground="{Binding CpuUsage, Converter={StaticResource UsageToBrush}, ConverterParameter=cpu}"
-                           Background="Transparent" BorderThickness="0" Height="6" />
-            </Border>
+            <views:UsageMeter Value="{Binding CpuUsage}"
+                             Fill="{Binding CpuUsage, Converter={StaticResource UsageToBrush}, ConverterParameter=cpu}" />
             <TextBlock Classes="t-label" Text="{Binding LoadSummary}" Margin="0,6,0,0" TextTrimming="CharacterEllipsis" />
           </StackPanel>
         </Border>
@@ -66,11 +64,8 @@
             <TextBlock Classes="t-display" FontFeatures="tnum" Text="{Binding MemoryUsage, StringFormat={}{0:F0}%}"
                        Foreground="{DynamicResource Brush.Text.Primary}"
                        Margin="0,6,0,6" />
-            <Border Height="6" Background="{DynamicResource Brush.Surface.Inset}" CornerRadius="{DynamicResource Radius.S}" ClipToBounds="True">
-              <ProgressBar Minimum="0" Maximum="100" Value="{Binding MemoryUsage}"
-                           Foreground="{Binding MemoryUsage, Converter={StaticResource UsageToBrush}, ConverterParameter=memory}"
-                           Background="Transparent" BorderThickness="0" Height="6" />
-            </Border>
+            <views:UsageMeter Value="{Binding MemoryUsage}"
+                             Fill="{Binding MemoryUsage, Converter={StaticResource UsageToBrush}, ConverterParameter=memory}" />
             <TextBlock Classes="t-label" Text="{Binding MemorySummary}" Margin="0,6,0,0" TextTrimming="CharacterEllipsis" />
           </StackPanel>
         </Border>
@@ -85,11 +80,8 @@
             <TextBlock Classes="t-display" FontFeatures="tnum" Text="{Binding DiskUsage, StringFormat={}{0:F0}%}"
                        Foreground="{DynamicResource Brush.Text.Primary}"
                        Margin="0,6,0,6" />
-            <Border Height="6" Background="{DynamicResource Brush.Surface.Inset}" CornerRadius="{DynamicResource Radius.S}" ClipToBounds="True">
-              <ProgressBar Minimum="0" Maximum="100" Value="{Binding DiskUsage}"
-                           Foreground="{Binding DiskUsage, Converter={StaticResource UsageToBrush}, ConverterParameter=disk}"
-                           Background="Transparent" BorderThickness="0" Height="6" />
-            </Border>
+            <views:UsageMeter Value="{Binding DiskUsage}"
+                             Fill="{Binding DiskUsage, Converter={StaticResource UsageToBrush}, ConverterParameter=disk}" />
             <TextBlock Classes="t-label" Text="{DynamicResource Dashboard_RootFilesystem}" Margin="0,6,0,0" TextTrimming="CharacterEllipsis" />
           </StackPanel>
         </Border>
@@ -144,7 +136,7 @@
               <Ellipse Width="8" Height="8" VerticalAlignment="Center"
                        Fill="{Binding DockerStatus, Converter={StaticResource CapabilityToBrush}}" />
               <TextBlock Grid.Column="1" Classes="t-body" Text="Docker" VerticalAlignment="Center" />
-              <TextBlock Grid.Column="2" Classes="t-label" Text="{Binding DockerStatus}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="170" />
+              <TextBlock Grid.Column="2" Classes="t-label" Text="{Binding DockerStatus, Converter={x:Static conv:DisplayNameConverter.Instance}}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="170" />
             </Grid>
           </Border>
           <Border Classes="surface-inset" Padding="14,12">
@@ -152,7 +144,7 @@
               <Ellipse Width="8" Height="8" VerticalAlignment="Center"
                        Fill="{Binding NginxStatus, Converter={StaticResource CapabilityToBrush}}" />
               <TextBlock Grid.Column="1" Classes="t-body" Text="Nginx" VerticalAlignment="Center" />
-              <TextBlock Grid.Column="2" Classes="t-label" Text="{Binding NginxStatus}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="170" />
+              <TextBlock Grid.Column="2" Classes="t-label" Text="{Binding NginxStatus, Converter={x:Static conv:DisplayNameConverter.Instance}}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="170" />
             </Grid>
           </Border>
           <TextBlock Classes="t-label" Text="{Binding StatusMessage}" TextWrapping="Wrap" />

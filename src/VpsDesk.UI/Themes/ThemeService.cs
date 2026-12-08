@@ -14,7 +14,23 @@ public static class ThemeService
 {
     private static readonly Dictionary<string, SolidColorBrush> Brushes = new(StringComparer.Ordinal);
 
+    private static readonly SolidColorBrush[] AnsiColors = Enumerable.Range(0, 256)
+        .Select(index => new SolidColorBrush(ExtendedAnsi(index)))
+        .ToArray();
+
     public static bool IsLight { get; private set; }
+
+    public static ThemeDefinition Current { get; private set; } = ThemeCatalog.Theme(null);
+
+    public static ThemePalette Palette { get; private set; } = ThemeCatalog.Theme(null).Dark;
+
+    public static AccentDefinition CurrentAccent { get; private set; } = ThemeCatalog.Accent(null, ThemeCatalog.Theme(null));
+
+    /// <summary>Se avisa después de aplicar un tema, para lo que se dibuja desde código.</summary>
+    public static event Action? Changed;
+
+    /// <summary>Color de la tabla de 256 de la terminal; los 16 primeros siguen al tema.</summary>
+    public static IBrush AnsiBrush(int index) => AnsiColors[Math.Clamp(index, 0, 255)];
 
     /// <summary>Pincel compartido de un token, p. ej. «Success.Subtle».</summary>
     public static IBrush Brush(string token)
@@ -37,14 +53,64 @@ public static class ThemeService
         var style = settings.ButtonStyle == "auto" ? theme.ButtonStyle : settings.ButtonStyle;
         var shape = settings.ButtonShape == "auto" ? theme.ButtonShape : settings.ButtonShape;
         IsLight = light;
+        Current = theme;
+        Palette = palette;
+        CurrentAccent = accent;
+        var ansi = ThemeCatalog.Ansi(theme.Id);
+        for (var i = 0; i < ansi.Count; i++) AnsiColors[i].Color = Color.Parse(ansi[i]);
 
         ApplyColors(application, theme, palette, accent, light);
         ApplyButtons(application, palette, accent, style, light);
         ApplyShapes(application, theme, shape);
         ApplyDensity(application, settings);
+        ApplyDecorations(application, theme, palette);
 
         application.Resources["Font.Ui"] = FontFamily.Parse(theme.Font);
         application.RequestedThemeVariant = light ? ThemeVariant.Light : ThemeVariant.Dark;
+        Changed?.Invoke();
+    }
+
+    // La personalidad de un tema más allá del color: bordes en degradado, líneas de barrido,
+    // títulos tipo HUD, tarjetas recortadas y medidores por segmentos.
+    private static void ApplyDecorations(Avalonia.Application app, ThemeDefinition theme, ThemePalette palette)
+    {
+        var cyber = theme.Id == "cyber";
+
+        app.Resources["Brush.Card.Edge"] = cyber ? Gradient(0xC8, diagonal: true) : Brush("Border.Card");
+        app.Resources["Brush.Deco.Line"] = cyber ? Gradient(0xFF, diagonal: false) : Brush("Border.Subtle");
+        app.Resources["Deco.LineHeight"] = cyber ? 2d : 0d;
+        app.Resources["Deco.Scanlines"] = cyber;
+        app.Resources["Deco.LetterSpacing"] = cyber ? 1.3d : 0d;
+        app.Resources["Brush.Headline"] = cyber ? Brush("Accent.Text") : Brush("Text.Primary");
+        app.Resources["Card.Cut"] = cyber ? 14d : 0d;
+        app.Resources["Meter.Segments"] = theme.Id switch { "cyber" => 14, "linux" => 20, _ => 0 };
+    }
+
+    private static LinearGradientBrush Gradient(byte alpha, bool diagonal) => new()
+    {
+        StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
+        EndPoint = new RelativePoint(1, diagonal ? 1 : 0, RelativeUnit.Relative),
+        GradientStops =
+        {
+            new GradientStop(Color.FromArgb(alpha, 0x00, 0xF0, 0xFF), 0),
+            new GradientStop(Color.FromArgb(alpha, 0x7C, 0x3A, 0xED), 0.5),
+            new GradientStop(Color.FromArgb(alpha, 0xFF, 0x2E, 0x97), 1)
+        }
+    };
+
+    // Colores 16-255 estándar: cubo 6×6×6 y escala de grises.
+    private static Color ExtendedAnsi(int index)
+    {
+        if (index < 16) return Colors.Gray;
+        if (index >= 232)
+        {
+            var gray = (byte)(8 + (index - 232) * 10);
+            return Color.FromRgb(gray, gray, gray);
+        }
+
+        var value = index - 16;
+        byte Level(int step) => (byte)(step == 0 ? 0 : 55 + step * 40);
+        return Color.FromRgb(Level(value / 36), Level(value / 6 % 6), Level(value % 6));
     }
 
     private static void ApplyColors(Avalonia.Application app, ThemeDefinition theme, ThemePalette p, AccentDefinition accent, bool light)

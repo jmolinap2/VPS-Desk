@@ -22,6 +22,7 @@ public sealed record VpsDeskSettings(
     public string UiSize { get; init; } = "normal";
     public int MeteredRefreshSeconds { get; init; } = 30;
     public bool PauseRefreshInBackground { get; init; } = true;
+    public bool StartupAnimation { get; init; } = true;
 
     public static VpsDeskSettings Default { get; } = new(
         "system",

@@ -5,6 +5,16 @@
     consumen con {DynamicResource Brush.*} para que el tema claro funcione en caliente.
     Regla: ninguna vista nueva escribe colores, radios ni duraciones a mano.
   -->
+  <!-- Decoración propia de cada tema: ThemeService la reemplaza al arrancar -->
+  <SolidColorBrush x:Key="Brush.Card.Edge" Color="#1E2735" />
+  <SolidColorBrush x:Key="Brush.Deco.Line" Color="#1E2735" />
+  <SolidColorBrush x:Key="Brush.Headline" Color="#E8EDF5" />
+  <sys:Double x:Key="Deco.LineHeight">0</sys:Double>
+  <sys:Boolean x:Key="Deco.Scanlines">False</sys:Boolean>
+  <sys:Double x:Key="Deco.LetterSpacing">0</sys:Double>
+  <sys:Double x:Key="Card.Cut">0</sys:Double>
+  <sys:Int32 x:Key="Meter.Segments">0</sys:Int32>
+
   <ResourceDictionary.ThemeDictionaries>
     <ResourceDictionary x:Key="Dark">
       <SolidColorBrush x:Key="Brush.Canvas" Color="#0B0E13" />

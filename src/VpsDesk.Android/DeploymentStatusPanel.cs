@@ -36,23 +36,23 @@ internal sealed class DeploymentStatusPanel : LinearLayout
         Orientation = global::Android.Widget.Orientation.Vertical;
         var padding = Dp(20);
         SetPadding(padding, Dp(18), padding, padding);
-        SetBackgroundColor(Color.ParseColor("#0F1722"));
+        SetBackgroundColor(BubbleTheme.Surface);
 
         var header = new LinearLayout(context) { Orientation = global::Android.Widget.Orientation.Horizontal };
         var title = new TextView(context) { Text = "VPS Desk · Pase" };
-        title.SetTextColor(Color.White);
+        title.SetTextColor(BubbleTheme.Text);
         title.SetTypeface(title.Typeface, TypefaceStyle.Bold);
         title.TextSize = 18;
         header.AddView(title, new LayoutParams(0, ViewGroup.LayoutParams.WrapContent, 1f));
         _elapsed = new TextView(context);
-        _elapsed.SetTextColor(Color.ParseColor("#8FA0B8"));
+        _elapsed.SetTextColor(BubbleTheme.Muted);
         _elapsed.SetTypeface(Typeface.Monospace, TypefaceStyle.Normal);
         _elapsed.TextSize = 14;
         header.AddView(_elapsed);
         AddView(header);
 
         _step = new TextView(context);
-        _step.SetTextColor(Color.ParseColor("#E2E8F0"));
+        _step.SetTextColor(BubbleTheme.Text);
         _step.TextSize = 15;
         _step.SetPadding(0, Dp(12), 0, Dp(8));
         AddView(_step);
@@ -60,10 +60,10 @@ internal sealed class DeploymentStatusPanel : LinearLayout
         var progressRow = new LinearLayout(context) { Orientation = global::Android.Widget.Orientation.Horizontal };
         progressRow.SetGravity(GravityFlags.CenterVertical);
         _progress = new ProgressBar(context, null, global::Android.Resource.Attribute.ProgressBarStyleHorizontal) { Max = 100 };
-        _progress.ProgressTintList = ColorStateList.ValueOf(Color.ParseColor("#38BDF8"));
+        _progress.ProgressTintList = ColorStateList.ValueOf(BubbleTheme.Accent);
         progressRow.AddView(_progress, new LayoutParams(0, Dp(10), 1f));
         _percent = new TextView(context);
-        _percent.SetTextColor(Color.ParseColor("#C9D4E3"));
+        _percent.SetTextColor(BubbleTheme.Text);
         _percent.SetTypeface(Typeface.Monospace, TypefaceStyle.Bold);
         _percent.TextSize = 13;
         _percent.SetPadding(Dp(10), 0, 0, 0);
@@ -71,21 +71,21 @@ internal sealed class DeploymentStatusPanel : LinearLayout
         AddView(progressRow);
 
         _status = new TextView(context);
-        _status.SetTextColor(Color.ParseColor("#8FA0B8"));
+        _status.SetTextColor(BubbleTheme.Muted);
         _status.TextSize = 13;
         _status.SetPadding(0, Dp(8), 0, 0);
         AddView(_status);
 
         _tail = new TextView(context);
-        _tail.SetTextColor(Color.ParseColor("#9FB0C6"));
+        _tail.SetTextColor(BubbleTheme.TerminalText);
         _tail.SetTypeface(Typeface.Monospace, TypefaceStyle.Normal);
         _tail.TextSize = 11.5f;
         _tail.SetMaxLines(6);
         _tail.Ellipsize = global::Android.Text.TextUtils.TruncateAt.End;
         _tail.SetPadding(Dp(10), Dp(8), Dp(10), Dp(8));
         var tailBackground = new GradientDrawable();
-        tailBackground.SetColor(Color.ParseColor("#070A0F"));
-        tailBackground.SetCornerRadius(Dp(10));
+        tailBackground.SetColor(BubbleTheme.Terminal);
+        tailBackground.SetCornerRadius(Dp(Math.Min(10, BubbleTheme.CornerDp)));
         _tail.Background = tailBackground;
         AddView(_tail, new LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent) { TopMargin = Dp(12) });
 
@@ -96,6 +96,8 @@ internal sealed class DeploymentStatusPanel : LinearLayout
         _abort.Click += (_, _) => OnAbortClicked();
         buttons.AddView(_abort, new LayoutParams(0, Dp(48), 1f) { RightMargin = Dp(4) });
         var open = new Button(context) { Text = "Abrir VPS Desk" };
+        open.SetTextColor(BubbleTheme.OnAccentFill);
+        open.SetBackgroundColor(BubbleTheme.AccentFill);
         open.Click += (_, _) => openApp();
         buttons.AddView(open, new LayoutParams(0, Dp(48), 1f) { LeftMargin = Dp(4) });
         AddView(buttons, new LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent) { TopMargin = Dp(16) });

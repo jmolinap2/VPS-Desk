@@ -19,6 +19,7 @@ public partial class MobileShell : UserControl
     public MobileShell()
     {
         InitializeComponent();
+        ThemeRelayout.Attach(this);
 
         // Sin esto los medidores del Panel nunca se refrescaban en el móvil:
         // el refresco inicial y el temporizador solo existían en MainShell.

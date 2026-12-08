@@ -1,6 +1,7 @@
 using VpsDesk.Desktop.Localization;
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using VpsDesk.Application.Deployments;
 using VpsDesk.Desktop.Services;
 using VpsDesk.Domain.Servers;
@@ -55,6 +56,28 @@ public partial class DeploymentsViewModel : ObservableObject
 
     public Guid? ActiveProjectId => _activeProjectId;
 
+    // Un solo control para el archivo Compose: la lista de lo detectado, o texto libre si no hay lista
+    // o si se pidió escribir otro nombre.
+    [NotifyPropertyChangedFor(nameof(ShowComposeList), nameof(ShowComposeText), nameof(ComposeModeLabel))]
+    [ObservableProperty] private bool _isComposeManual;
+
+    public bool HasComposeChoices => AvailableComposeFiles.Count > 0;
+    public bool ShowComposeList => HasComposeChoices && !IsComposeManual;
+    public bool ShowComposeText => !ShowComposeList;
+    public string ComposeModeLabel => LocalizationService.T(IsComposeManual ? "Deployments_ComposeFromList" : "Deployments_ComposeManual");
+
+    [RelayCommand]
+    private void ToggleComposeMode()
+    {
+        IsComposeManual = !IsComposeManual;
+        if (IsComposeManual) return;
+        // Al volver a la lista, lo que se ve tiene que ser lo que se va a desplegar.
+        SelectedComposeSuggestion = FindComposeChoice(ComposeFile) ?? AvailableComposeFiles.FirstOrDefault();
+    }
+
+    private string? FindComposeChoice(string value)
+        => AvailableComposeFiles.FirstOrDefault(file => file.Equals(value, StringComparison.OrdinalIgnoreCase));
+
     public DeploymentsViewModel(
         IDeploymentPreflightService preflight,
         IComposeDeploymentService deployment,
@@ -79,6 +102,12 @@ public partial class DeploymentsViewModel : ObservableObject
         _bootstrapServer = bootstrapServer;
         _bootstrapRemoteRepositoryPath = remoteRepositoryPath?.Trim();
         _bootstrapComposeFile = composeFile?.Trim();
+        AvailableComposeFiles.CollectionChanged += (_, _) =>
+        {
+            OnPropertyChanged(nameof(HasComposeChoices));
+            OnPropertyChanged(nameof(ShowComposeList));
+            OnPropertyChanged(nameof(ShowComposeText));
+        };
     }
 
     partial void OnRemoteRepositoryPathChanged(string value)
@@ -88,6 +117,7 @@ public partial class DeploymentsViewModel : ObservableObject
         AvailableComposeFiles.Clear();
         SelectedBranchSuggestion = null;
         SelectedComposeSuggestion = null;
+        IsComposeManual = false;
         ResetProjectModel();
         InvalidatePreflight();
     }
@@ -105,6 +135,7 @@ public partial class DeploymentsViewModel : ObservableObject
 
     partial void OnComposeFileChanged(string value)
     {
+        SelectedComposeSuggestion = FindComposeChoice(value);
         if (_isLoadingProfile) return;
         ResetProjectModel();
         InvalidatePreflight();
@@ -130,7 +161,7 @@ public partial class DeploymentsViewModel : ObservableObject
 
     partial void OnSelectedComposeSuggestionChanged(string? value)
     {
-        if (!string.IsNullOrWhiteSpace(value) && !string.Equals(ComposeFile, value, StringComparison.Ordinal))
+        if (!IsComposeManual && !string.IsNullOrWhiteSpace(value) && !string.Equals(ComposeFile, value, StringComparison.Ordinal))
         {
             ComposeFile = value;
         }
@@ -159,6 +190,7 @@ public partial class DeploymentsViewModel : ObservableObject
         SelectedBranchSuggestion = null;
         SelectedComposeSuggestion = null;
         SelectedProjectSuggestion = null;
+        IsComposeManual = false;
         HasProjectSuggestions = false;
         CanDeploy = false;
         DeploymentOutput = string.Empty;

@@ -35,6 +35,15 @@ internal sealed class AndroidAppUpdatePlatform : IAppUpdatePlatform
     public string CurrentVersionName { get; }
     public string? DefaultManifestUrl { get; }
     public string DownloadDirectory { get; }
+    public bool IsInForeground { get; private set; }
+    public event Action? Resumed;
+
+    /// <summary>MainActivity avisa aquí desde OnResume y OnPause.</summary>
+    internal void SetForeground(bool value)
+    {
+        IsInForeground = value;
+        if (value) Resumed?.Invoke();
+    }
 
     public string? Install(string apkPath)
     {

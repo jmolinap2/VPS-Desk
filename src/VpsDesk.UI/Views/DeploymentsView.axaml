@@ -178,11 +178,13 @@
                     </StackPanel>
                     <StackPanel Grid.Column="1">
                       <TextBlock Text="{DynamicResource Deployments_ComposeFile}" Foreground="{DynamicResource Brush.Text.Tertiary}" FontSize="11" />
-                      <TextBox Text="{Binding ComposeFile}" PlaceholderText="docker-compose.yml" />
-                      <ComboBox Margin="0,5,0,0"
+                      <ComboBox HorizontalAlignment="Stretch" IsVisible="{Binding ShowComposeList}"
                                 ItemsSource="{Binding AvailableComposeFiles}"
                                 SelectedItem="{Binding SelectedComposeSuggestion}"
                                 PlaceholderText="{DynamicResource Deployments_ComposePlaceholder}" />
+                      <TextBox IsVisible="{Binding ShowComposeText}" Text="{Binding ComposeFile}" PlaceholderText="docker-compose.yml" />
+                      <Button Classes="btn-ghost" HorizontalAlignment="Left" Margin="0,4,0,0" IsVisible="{Binding HasComposeChoices}"
+                              Content="{Binding ComposeModeLabel}" Command="{Binding ToggleComposeModeCommand}" />
                     </StackPanel>
                   </Grid>
 

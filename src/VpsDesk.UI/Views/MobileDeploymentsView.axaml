@@ -125,10 +125,13 @@
 
               <StackPanel Spacing="6">
                 <TextBlock Classes="t-label" Text="{DynamicResource Deployments_ComposeFile}" />
-                <TextBox MinHeight="48" VerticalContentAlignment="Center" Text="{Binding ComposeFile}" PlaceholderText="docker-compose.yml" />
-                <ComboBox HorizontalAlignment="Stretch" MinHeight="48"
+                <ComboBox HorizontalAlignment="Stretch" MinHeight="48" IsVisible="{Binding ShowComposeList}"
                           ItemsSource="{Binding AvailableComposeFiles}" SelectedItem="{Binding SelectedComposeSuggestion}"
                           PlaceholderText="{DynamicResource Deployments_ComposePlaceholder}" />
+                <TextBox MinHeight="48" VerticalContentAlignment="Center" IsVisible="{Binding ShowComposeText}"
+                         Text="{Binding ComposeFile}" PlaceholderText="docker-compose.yml" />
+                <Button Classes="btn-ghost" HorizontalAlignment="Left" IsVisible="{Binding HasComposeChoices}"
+                        Content="{Binding ComposeModeLabel}" Command="{Binding ToggleComposeModeCommand}" />
               </StackPanel>
 
               <!-- acciones secundarias: envuelven en vez de cortarse -->

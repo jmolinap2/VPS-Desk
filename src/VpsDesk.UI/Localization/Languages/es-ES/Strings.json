@@ -184,6 +184,8 @@
   "Deployments_ComposeFile": "Archivo Compose",
   "Deployments_ComposeFileTooltip": "Archivo docker-compose*.yml del repositorio remoto que define los servicios a levantar.",
   "Deployments_ComposePlaceholder": "Elige un archivo Compose detectado en el servidor",
+  "Deployments_ComposeManual": "Escribir otro…",
+  "Deployments_ComposeFromList": "Elegir de la lista",
   "Deployments_Safety": "Seguridad y estrategia",
   "Deployments_RequireEnv": "Requerir archivo de entorno",
   "Deployments_RequireEnvTooltip": "Si está activo, el despliegue se detiene si no existe este archivo .env en el servidor.",

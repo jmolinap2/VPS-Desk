@@ -28,6 +28,7 @@ public sealed partial class UpdatesViewModel : ObservableObject
         StatusMessage = IsAvailableOnPlatform
             ? $"Versión instalada: {platform.CurrentVersionName} ({platform.CurrentVersionCode})."
             : string.Empty;
+        platform.Resumed += OnAppResumed;
     }
 
     /// <summary>Controla la visibilidad de la tarjeta: solo si la plataforma instala APK y hay canal configurado.</summary>
@@ -187,6 +188,41 @@ public sealed partial class UpdatesViewModel : ObservableObject
         }
     }
 
+    // La descarga terminó con la app en segundo plano: el instalador queda pendiente hasta que vuelva.
+    private bool _installOnResume;
+
+    private void OnAppResumed()
+    {
+        if (!_installOnResume) return;
+        _installOnResume = false;
+        try
+        {
+            // Android puede haber vaciado la caché mientras tanto.
+            if (File.Exists(_downloadedApk))
+            {
+                OpenInstaller(_downloadedApk);
+                return;
+            }
+            _downloadedApk = null;
+            OnPropertyChanged(nameof(InstallLabel));
+            StatusMessage = "El archivo descargado ya no está. Vuelve a descargar la actualización.";
+        }
+        catch (Exception ex)
+        {
+            ReportInstallError(ex);
+        }
+    }
+
+    private void OpenInstaller(string apk)
+        => StatusMessage = _platform.Install(apk) ?? "Descarga completa. Confirma la instalación en el diálogo de Android.";
+
+    private void ReportInstallError(Exception ex)
+    {
+        var friendly = UserFacingErrors.Describe(ex);
+        StatusMessage = $"No se pudo actualizar: {friendly}";
+        Toast.Error(friendly, "No se pudo actualizar");
+    }
+
     [RelayCommand]
     private async Task InstallAsync()
     {
@@ -206,14 +242,19 @@ public sealed partial class UpdatesViewModel : ObservableObject
                 OnPropertyChanged(nameof(InstallLabel));
             }
 
-            var problem = _platform.Install(apk);
-            StatusMessage = problem ?? "Descarga completa. Confirma la instalación en el diálogo de Android.";
+            if (_platform.IsInForeground)
+            {
+                OpenInstaller(apk);
+            }
+            else
+            {
+                _installOnResume = true;
+                StatusMessage = "Descarga completa. El instalador se abrirá al volver a VPS Desk.";
+            }
         }
         catch (Exception ex)
         {
-            var friendly = UserFacingErrors.Describe(ex);
-            StatusMessage = $"No se pudo actualizar: {friendly}";
-            Toast.Error(friendly, "No se pudo actualizar");
+            ReportInstallError(ex);
         }
         finally
         {

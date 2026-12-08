@@ -29,6 +29,12 @@ public interface IAppUpdatePlatform
     /// un permiso (p. ej. "instalar apps desconocidas"); null si el instalador se abrió.
     /// </summary>
     string? Install(string apkPath);
+
+    /// <summary>Si la app está a la vista. Android no deja abrir el instalador desde segundo plano.</summary>
+    bool IsInForeground { get; }
+
+    /// <summary>La app volvió a primer plano.</summary>
+    event Action? Resumed;
 }
 
 public static class AppUpdatePlatform
@@ -41,6 +47,8 @@ public static class AppUpdatePlatform
         public string? DefaultManifestUrl => null;
         public string DownloadDirectory => Path.GetTempPath();
         public string? Install(string apkPath) => "Esta plataforma no admite actualización automática.";
+        public bool IsInForeground => true;
+        public event Action? Resumed { add { } remove { } }
     }
 
     /// <summary>Escritorio no lo cambia; Android lo sustituye al arrancar.</summary>

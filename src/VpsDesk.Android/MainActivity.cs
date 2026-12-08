@@ -4,6 +4,7 @@ using Android.Content.PM;
 using Android.Provider;
 using Android.Views;
 using Avalonia.Android;
+using VpsDesk.Application.Updates;
 
 namespace VpsDesk.Android;
 
@@ -25,6 +26,19 @@ public class MainActivity : AvaloniaMainActivity
     {
         base.OnCreate(savedInstanceState);
         _current = new WeakReference<MainActivity>(this);
+    }
+
+    // El instalador de actualizaciones solo se puede abrir con la app a la vista.
+    protected override void OnResume()
+    {
+        base.OnResume();
+        (AppUpdatePlatform.Current as AndroidAppUpdatePlatform)?.SetForeground(true);
+    }
+
+    protected override void OnPause()
+    {
+        (AppUpdatePlatform.Current as AndroidAppUpdatePlatform)?.SetForeground(false);
+        base.OnPause();
     }
 
     // La burbuja flotante del pase solo se muestra con la app fuera de primer plano.

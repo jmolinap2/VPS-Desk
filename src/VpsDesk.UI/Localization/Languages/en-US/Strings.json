@@ -184,6 +184,8 @@
   "Deployments_ComposeFile": "Compose file",
   "Deployments_ComposeFileTooltip": "docker-compose*.yml file in the remote repository that defines the services to bring up.",
   "Deployments_ComposePlaceholder": "Choose a Compose file discovered on the server",
+  "Deployments_ComposeManual": "Type another…",
+  "Deployments_ComposeFromList": "Choose from the list",
   "Deployments_Safety": "Safety and strategy",
   "Deployments_RequireEnv": "Require environment file",
   "Deployments_RequireEnvTooltip": "When on, the deployment stops if this .env file does not exist on the server.",

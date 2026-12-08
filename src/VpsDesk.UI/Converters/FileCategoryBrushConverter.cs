@@ -1,6 +1,7 @@
 using System.Globalization;
 using Avalonia.Data.Converters;
 using Avalonia.Media;
+using VpsDesk.Desktop.Themes;
 using VpsDesk.Domain.Files;
 
 namespace VpsDesk.Desktop.Converters;
@@ -27,6 +28,8 @@ public sealed class FileCategoryBrushConverter : IValueConverter
         };
 
         var color = Color.Parse(hex);
+        // Sobre fondo claro el icono necesita un tono más oscuro para seguir leyéndose.
+        if (ThemeService.IsLight) color = Color.FromRgb((byte)(color.R * 0.65), (byte)(color.G * 0.65), (byte)(color.B * 0.65));
         var tint = string.Equals(parameter?.ToString(), "tint", StringComparison.OrdinalIgnoreCase);
         return new SolidColorBrush(color, tint ? 0.16 : 1.0);
     }

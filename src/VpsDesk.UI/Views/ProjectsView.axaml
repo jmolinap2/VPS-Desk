@@ -20,8 +20,7 @@
           <Button Content="{DynamicResource Ui_DiscoverProjects}"
                   Command="{Binding DiscoverCommand}"
                   IsEnabled="{Binding !IsBusy}"
-                  Background="{DynamicResource Brush.Accent}"
-                  Foreground="White"
+                  Classes="primary-inline"
                   FontWeight="SemiBold" />
         </StackPanel>
       </Grid>
@@ -127,8 +126,7 @@
                     Content="{DynamicResource Ui_AssociateProject}"
                     Command="{Binding AssociateSelectedCommand}"
                     IsEnabled="{Binding HasDiscoveredProjects}"
-                    Background="{DynamicResource Brush.Accent}"
-                    Foreground="White"
+                    Classes="primary-inline"
                     FontWeight="SemiBold" />
           </Grid>
         </Grid>

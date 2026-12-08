@@ -11,10 +11,10 @@
   <!-- Superficies -->
   <Style Selector="Border.m-card">
     <Setter Property="Background" Value="{DynamicResource Brush.Surface.Card}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border.Subtle}" />
-    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border.Card}" />
+    <Setter Property="BorderThickness" Value="{DynamicResource Card.BorderThickness}" />
     <Setter Property="CornerRadius" Value="{DynamicResource Radius.L}" />
-    <Setter Property="Padding" Value="16" />
+    <Setter Property="Padding" Value="{DynamicResource Space.Card}" />
   </Style>
   <Style Selector="Border.m-inset">
     <Setter Property="Background" Value="{DynamicResource Brush.Surface.Inset}" />
@@ -58,10 +58,10 @@
 
   <!-- Botones: todos redondeados, con un leve encogimiento al pulsar -->
   <Style Selector="Button.m-action">
-    <Setter Property="Background" Value="{DynamicResource Brush.Surface.Card}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border.Strong}" />
+    <Setter Property="Background" Value="{DynamicResource Brush.Button.Secondary}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Button.Secondary.Border}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="{DynamicResource Radius.M}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Radius.Button}" />
     <Setter Property="Padding" Value="14,11" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
     <Setter Property="Transitions">
@@ -69,15 +69,16 @@
         <TransformOperationsTransition Property="RenderTransform" Duration="{DynamicResource Motion.Instant}" Easing="CubicEaseOut" />
       </Transitions>
     </Setter>
+    <Setter Property="Effect" Value="{DynamicResource Button.Secondary.Effect}" />
   </Style>
   <Style Selector="Button.m-action:pressed">
     <Setter Property="RenderTransform" Value="scale(0.97)" />
   </Style>
   <Style Selector="Button.m-primary">
-    <Setter Property="Background" Value="{DynamicResource Brush.Accent}" />
-    <Setter Property="Foreground" Value="White" />
-    <Setter Property="BorderThickness" Value="0" />
-    <Setter Property="CornerRadius" Value="{DynamicResource Radius.M}" />
+    <Setter Property="Background" Value="{DynamicResource Brush.Button.Primary}" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Button.Primary.Text}" />
+    <Setter Property="BorderThickness" Value="{DynamicResource Button.BorderThickness}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Radius.Button}" />
     <Setter Property="Padding" Value="14,12" />
     <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -86,27 +87,32 @@
         <TransformOperationsTransition Property="RenderTransform" Duration="{DynamicResource Motion.Instant}" Easing="CubicEaseOut" />
       </Transitions>
     </Setter>
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Button.Primary.Border}" />
+    <Setter Property="Effect" Value="{DynamicResource Button.Primary.Effect}" />
   </Style>
   <Style Selector="Button.m-primary:pressed">
     <Setter Property="RenderTransform" Value="scale(0.97)" />
   </Style>
   <Style Selector="Button.m-teal">
-    <Setter Property="Background" Value="{DynamicResource Brush.Accent}" />
-    <Setter Property="Foreground" Value="White" />
-    <Setter Property="BorderThickness" Value="0" />
-    <Setter Property="CornerRadius" Value="{DynamicResource Radius.M}" />
+    <Setter Property="Background" Value="{DynamicResource Brush.Button.Primary}" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Button.Primary.Text}" />
+    <Setter Property="BorderThickness" Value="{DynamicResource Button.BorderThickness}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Radius.Button}" />
     <Setter Property="Padding" Value="14,12" />
     <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Button.Primary.Border}" />
+    <Setter Property="Effect" Value="{DynamicResource Button.Primary.Effect}" />
   </Style>
   <Style Selector="Button.m-danger">
-    <Setter Property="Background" Value="{DynamicResource Brush.Danger.Subtle}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Danger}" />
+    <Setter Property="Background" Value="{DynamicResource Brush.Button.Danger}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Button.Danger.Border}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="Foreground" Value="{DynamicResource Brush.Danger}" />
-    <Setter Property="CornerRadius" Value="{DynamicResource Radius.M}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Radius.Button}" />
     <Setter Property="Padding" Value="14,12" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="Effect" Value="{DynamicResource Button.Danger.Effect}" />
   </Style>
   <Style Selector="Button.m-ghost">
     <Setter Property="Background" Value="Transparent" />
@@ -157,5 +163,23 @@
     <Setter Property="RenderTransform" Value="translateY(0)" />
     <Setter Property="Opacity" Value="1" />
     <Setter Property="IsHitTestVisible" Value="True" />
+  </Style>
+
+  <!--
+    Teclado abierto (MobileShell pone la clase "keyboard-open"). Regla para pantallas nuevas: todo lo
+    que quede fijo encima o debajo de un campo de texto y no sea imprescindible lleva "kb-hide".
+    El elemento marcado no puede tener un IsVisible propio (ganaría al estilo): envolverlo en un Panel.
+  -->
+  <Style Selector=".mobile :is(Control).kb-only">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+  <Style Selector=".mobile.keyboard-open :is(Control).kb-only">
+    <Setter Property="IsVisible" Value="True" />
+  </Style>
+  <Style Selector=".mobile.keyboard-open :is(Control).kb-hide">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+  <Style Selector=".mobile.keyboard-open Border.sheet-handle">
+    <Setter Property="IsVisible" Value="False" />
   </Style>
 </Styles>

@@ -216,7 +216,7 @@
               </StackPanel>
               <Button Content="{DynamicResource Files_Reload}" Command="{Binding ReloadEditorCommand}" IsEnabled="{Binding !IsBusy}" Margin="0,0,6,0" />
               <Button Content="{DynamicResource Files_Validate}" Command="{Binding ValidateEditorCommand}" Margin="0,0,6,0" IsVisible="{Binding !IsEnvironmentManagerOpen}" />
-              <Button Content="{DynamicResource Files_Save}" Command="{Binding RequestSaveCommand}" IsEnabled="{Binding CanSaveEditor}" Background="{DynamicResource Brush.Accent}" Foreground="White" />
+              <Button Content="{DynamicResource Files_Save}" Command="{Binding RequestSaveCommand}" IsEnabled="{Binding CanSaveEditor}" Classes="primary-inline" />
             </WrapPanel>
           </Grid>
 
@@ -319,7 +319,7 @@
           </Border>
           <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
             <Button Content="{DynamicResource Common_Cancel}" Command="{Binding CancelSaveCommand}" />
-            <Button Content="{DynamicResource Files_Save}" Command="{Binding ConfirmSaveCommand}" Background="{DynamicResource Brush.Accent}" Foreground="White" />
+            <Button Content="{DynamicResource Files_Save}" Command="{Binding ConfirmSaveCommand}" Classes="primary-inline" />
           </StackPanel>
         </StackPanel>
       </Border>

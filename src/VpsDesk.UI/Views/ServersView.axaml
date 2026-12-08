@@ -8,28 +8,28 @@
   <UserControl.Styles>
     <!-- resultado de "Probar conexión": neutro mientras prueba, verde si conecta, rojo si falla -->
     <Style Selector="Border.testResult">
-      <Setter Property="Background" Value="#0E131B" />
-      <Setter Property="BorderBrush" Value="#1E2735" />
+      <Setter Property="Background" Value="{DynamicResource Brush.Surface.Inset}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border.Subtle}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="8" />
       <Setter Property="Padding" Value="12" />
     </Style>
     <Style Selector="Border.testResult.ok">
-      <Setter Property="Background" Value="#0D241F" />
-      <Setter Property="BorderBrush" Value="#0F766E" />
+      <Setter Property="Background" Value="{DynamicResource Brush.Success.Subtle}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Success.Border}" />
     </Style>
     <Style Selector="Border.testResult.failed">
-      <Setter Property="Background" Value="#2A1215" />
-      <Setter Property="BorderBrush" Value="#B91C1C" />
+      <Setter Property="Background" Value="{DynamicResource Brush.Danger.Subtle}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Danger.Border}" />
     </Style>
     <Style Selector="Border.testResult SelectableTextBlock.msg">
-      <Setter Property="Foreground" Value="#8290A3" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Tertiary}" />
     </Style>
     <Style Selector="Border.testResult.ok SelectableTextBlock.msg">
-      <Setter Property="Foreground" Value="#7EE7CD" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Accent.Text}" />
     </Style>
     <Style Selector="Border.testResult.failed SelectableTextBlock.msg">
-      <Setter Property="Foreground" Value="#FCA5A5" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Danger}" />
     </Style>
   </UserControl.Styles>
   <Grid Margin="24" ColumnDefinitions="340,*" ColumnSpacing="18">
@@ -37,15 +37,15 @@
       <Grid RowDefinitions="Auto,*,Auto">
         <StackPanel>
           <TextBlock Text="{DynamicResource Servers_Title}" FontSize="18" FontWeight="SemiBold" />
-          <TextBlock Text="{DynamicResource Servers_SavedLocally}" Foreground="#8290A3" FontSize="11" />
+          <TextBlock Text="{DynamicResource Servers_SavedLocally}" Foreground="{DynamicResource Brush.Text.Tertiary}" FontSize="11" />
         </StackPanel>
         <ListBox Grid.Row="1" Margin="0,16,0,12" ItemsSource="{Binding Servers}" SelectedItem="{Binding SelectedServerInList}">
           <ListBox.ItemTemplate>
             <DataTemplate x:DataType="servers:ServerProfile">
-              <Border Padding="10" Margin="0,2" Background="#0E131B" CornerRadius="8">
+              <Border Padding="10" Margin="0,2" Background="{DynamicResource Brush.Surface.Inset}" CornerRadius="{DynamicResource Radius.S}">
                 <StackPanel>
                   <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
-                  <TextBlock Text="{Binding Host}" Foreground="#8290A3" FontSize="11" />
+                  <TextBlock Text="{Binding Host}" Foreground="{DynamicResource Brush.Text.Tertiary}" FontSize="11" />
                   <Border Classes="status success" HorizontalAlignment="Left" Margin="0,4,0,0">
                     <Border.IsVisible>
                       <MultiBinding Converter="{x:Static converters:ServerConverters.IsActiveServer}">
@@ -69,61 +69,61 @@
         <StackPanel Spacing="14" MaxWidth="760" HorizontalAlignment="Left">
           <StackPanel>
             <TextBlock Text="{DynamicResource Servers_ConnectionProfile}" FontSize="18" FontWeight="SemiBold" />
-            <TextBlock Text="{DynamicResource Servers_AgentlessHelp}" Foreground="#8290A3" TextWrapping="Wrap" />
+            <TextBlock Text="{DynamicResource Servers_AgentlessHelp}" Foreground="{DynamicResource Brush.Text.Tertiary}" TextWrapping="Wrap" />
           </StackPanel>
 
           <Grid ColumnDefinitions="*,*" ColumnSpacing="14" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto">
             <StackPanel>
-              <TextBlock Text="{DynamicResource Servers_Name}" Foreground="#8290A3" />
+              <TextBlock Text="{DynamicResource Servers_Name}" Foreground="{DynamicResource Brush.Text.Tertiary}" />
               <TextBox Text="{Binding EditorName}" PlaceholderText="{DynamicResource Servers_NamePlaceholder}" />
             </StackPanel>
             <StackPanel Grid.Column="1">
-              <TextBlock Text="{DynamicResource Servers_Provider}" Foreground="#8290A3" />
+              <TextBlock Text="{DynamicResource Servers_Provider}" Foreground="{DynamicResource Brush.Text.Tertiary}" />
               <TextBox Text="{Binding EditorProvider}" PlaceholderText="{DynamicResource Servers_ProviderPlaceholder}" />
             </StackPanel>
 
             <StackPanel Grid.Row="1" Margin="0,12,0,0">
-              <TextBlock Text="{DynamicResource Servers_Host}" Foreground="#8290A3" />
+              <TextBlock Text="{DynamicResource Servers_Host}" Foreground="{DynamicResource Brush.Text.Tertiary}" />
               <TextBox Text="{Binding EditorHost}" PlaceholderText="203.0.113.10" />
             </StackPanel>
             <StackPanel Grid.Row="1" Grid.Column="1" Margin="0,12,0,0">
-              <TextBlock Text="{DynamicResource Servers_SshPort}" Foreground="#8290A3" />
+              <TextBlock Text="{DynamicResource Servers_SshPort}" Foreground="{DynamicResource Brush.Text.Tertiary}" />
               <NumericUpDown Minimum="1" Maximum="65535" Value="{Binding EditorPort}" />
             </StackPanel>
 
             <StackPanel Grid.Row="2" Margin="0,12,0,0">
-              <TextBlock Text="{DynamicResource Servers_Username}" Foreground="#8290A3" />
+              <TextBlock Text="{DynamicResource Servers_Username}" Foreground="{DynamicResource Brush.Text.Tertiary}" />
               <TextBox Text="{Binding EditorUsername}" />
             </StackPanel>
             <StackPanel Grid.Row="2" Grid.Column="1" Margin="0,12,0,0">
-              <TextBlock Text="{DynamicResource Servers_Environment}" Foreground="#8290A3" />
+              <TextBlock Text="{DynamicResource Servers_Environment}" Foreground="{DynamicResource Brush.Text.Tertiary}" />
               <ComboBox ItemsSource="{Binding EnvironmentOptions}" SelectedItem="{Binding EditorEnvironment}" />
             </StackPanel>
 
             <StackPanel Grid.Row="3" Margin="0,12,0,0">
-              <TextBlock Text="{DynamicResource Servers_Authentication}" Foreground="#8290A3" />
+              <TextBlock Text="{DynamicResource Servers_Authentication}" Foreground="{DynamicResource Brush.Text.Tertiary}" />
               <ComboBox ItemsSource="{Binding AuthenticationOptions}" SelectedItem="{Binding EditorAuthenticationType}" />
             </StackPanel>
             <StackPanel Grid.Row="3" Grid.Column="1" Margin="0,12,0,0">
-              <TextBlock Text="{DynamicResource Servers_PrivateKeyPath}" Foreground="#8290A3" />
+              <TextBlock Text="{DynamicResource Servers_PrivateKeyPath}" Foreground="{DynamicResource Brush.Text.Tertiary}" />
               <TextBox Text="{Binding EditorPrivateKeyPath}" PlaceholderText="C:\Users\you\.ssh\id_ed25519" />
             </StackPanel>
 
             <StackPanel Grid.Row="4" Grid.ColumnSpan="2" Margin="0,12,0,0">
-              <TextBlock Text="{DynamicResource Servers_PasswordSession}" Foreground="#8290A3" />
+              <TextBlock Text="{DynamicResource Servers_PasswordSession}" Foreground="{DynamicResource Brush.Text.Tertiary}" />
               <TextBox Text="{Binding EditorSecret}" PasswordChar="●" />
             </StackPanel>
 
             <StackPanel Grid.Row="5" Grid.ColumnSpan="2" Margin="0,12,0,0">
-              <TextBlock Text="{DynamicResource Servers_HostFingerprint}" Foreground="#8290A3" />
+              <TextBlock Text="{DynamicResource Servers_HostFingerprint}" Foreground="{DynamicResource Brush.Text.Tertiary}" />
               <TextBox Text="{Binding EditorHostKeyFingerprint}" PlaceholderText="SHA256:..." />
-              <TextBlock Text="{DynamicResource Servers_HostFingerprintHelp}" Foreground="#66758A" FontSize="11" Margin="0,4,0,0" />
+              <TextBlock Text="{DynamicResource Servers_HostFingerprintHelp}" Foreground="{DynamicResource Brush.Text.Tertiary}" FontSize="11" Margin="0,4,0,0" />
             </StackPanel>
           </Grid>
 
           <Border Classes="testResult" Classes.ok="{Binding ServerTestSucceeded}" Classes.failed="{Binding ServerTestFailed}">
             <StackPanel Spacing="8">
-              <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsTestingServer}" Height="3" Foreground="#5EEAD4" />
+              <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsTestingServer}" Height="3" Foreground="{DynamicResource Brush.Accent.Text}" />
               <SelectableTextBlock Classes="msg" Text="{Binding ServerEditorMessage}" TextWrapping="Wrap" />
             </StackPanel>
           </Border>

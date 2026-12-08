@@ -1,0 +1,35 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:VpsDesk.Desktop.ViewModels"
+             x:Class="VpsDesk.Desktop.Views.RefreshSettingsView"
+             x:DataType="vm:SettingsViewModel">
+  <Border Classes="surface">
+    <StackPanel Spacing="10">
+      <StackPanel Spacing="2">
+        <TextBlock Classes="t-headline" Text="{DynamicResource Refresh_Title}" />
+        <TextBlock Classes="t-body-s" Text="{DynamicResource Refresh_Help}" TextWrapping="Wrap" />
+      </StackPanel>
+
+      <TextBlock Classes="t-label" Text="{DynamicResource Refresh_Every}" />
+      <ComboBox ItemsSource="{Binding RefreshOptions}" SelectedItem="{Binding SelectedRefresh}"
+                AutomationProperties.Name="{DynamicResource Refresh_Every}"
+                HorizontalAlignment="Stretch" MaxWidth="420" MinHeight="48">
+        <ComboBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:OptionItem"><TextBlock Text="{Binding Label}" /></DataTemplate>
+        </ComboBox.ItemTemplate>
+      </ComboBox>
+      <TextBlock Classes="t-label" Text="{Binding RefreshHint}" TextWrapping="Wrap" />
+
+      <TextBlock Classes="t-label" Text="{DynamicResource Refresh_Metered}" />
+      <ComboBox ItemsSource="{Binding MeteredOptions}" SelectedItem="{Binding SelectedMetered}"
+                AutomationProperties.Name="{DynamicResource Refresh_Metered}"
+                HorizontalAlignment="Stretch" MaxWidth="420" MinHeight="48">
+        <ComboBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:OptionItem"><TextBlock Text="{Binding Label}" /></DataTemplate>
+        </ComboBox.ItemTemplate>
+      </ComboBox>
+
+      <CheckBox IsChecked="{Binding PauseRefreshInBackground}" Content="{DynamicResource Refresh_Pause}" />
+    </StackPanel>
+  </Border>
+</UserControl>

@@ -9,14 +9,13 @@ public partial class SettingsViewModel : ObservableObject
 {
     private readonly AppSettingsStore _store;
     private readonly Action<string> _applyLanguage;
+    private readonly Action<VpsDeskSettings> _applyAppearance;
     private bool _suppressPersistence;
 
     public IReadOnlyList<string> LanguageOptions { get; } = ["Sistema", "Español", "English"];
-    public IReadOnlyList<int> RefreshIntervalOptions { get; } = [5, 10, 15, 30, 60];
     public IReadOnlyList<int> TerminalScrollbackOptions { get; } = [1000, 2500, 5000, 10000, 20000];
 
     [ObservableProperty] private string _selectedLanguage = "Sistema";
-    [ObservableProperty] private int _refreshIntervalSeconds = 10;
     [ObservableProperty] private bool _backupBeforeRemoteSave = true;
     [ObservableProperty] private int _terminalFontSize = 14;
     [ObservableProperty] private int _terminalScrollbackLines = 5000;
@@ -76,16 +75,17 @@ public partial class SettingsViewModel : ObservableObject
         AppSettingsStore store,
         VpsDeskSettings settings,
         Action<string> applyLanguage,
-        UpdatesViewModel updates)
+        UpdatesViewModel updates,
+        Action<VpsDeskSettings> applyAppearance)
     {
         _store = store;
         Updates = updates;
         _applyLanguage = applyLanguage;
+        _applyAppearance = applyAppearance;
         ApplySnapshot(settings);
     }
 
     partial void OnSelectedLanguageChanged(string value) => Persist(languageChanged: true);
-    partial void OnRefreshIntervalSecondsChanged(int value) => Persist();
     partial void OnBackupBeforeRemoteSaveChanged(bool value) => Persist();
     partial void OnTerminalFontSizeChanged(int value) => Persist();
     partial void OnTerminalScrollbackLinesChanged(int value) => Persist();
@@ -96,6 +96,7 @@ public partial class SettingsViewModel : ObservableObject
     {
         ApplySnapshot(VpsDeskSettings.Default);
         Persist(languageChanged: true);
+        _applyAppearance(ToSettings());
         StatusMessage = "Preferencias restablecidas a los valores predeterminados.";
     }
 
@@ -122,18 +123,19 @@ public partial class SettingsViewModel : ObservableObject
     private void ApplySnapshot(VpsDeskSettings settings)
     {
         _suppressPersistence = true;
+        _preferences = settings;
         SelectedLanguage = settings.Language switch
         {
             "es-ES" => "Español",
             "en-US" => "English",
             _ => "Sistema"
         };
-        RefreshIntervalSeconds = settings.RefreshIntervalSeconds;
         BackupBeforeRemoteSave = settings.BackupBeforeRemoteSave;
         TerminalFontSize = settings.TerminalFontSize;
         TerminalScrollbackLines = settings.TerminalScrollbackLines;
         ConfirmMultilineTerminalPaste = settings.ConfirmMultilineTerminalPaste;
         _suppressPersistence = false;
+        RefreshPreferenceBindings();
     }
 
     private void Persist(bool languageChanged = false)
@@ -144,7 +146,12 @@ public partial class SettingsViewModel : ObservableObject
         {
             var settings = ToSettings();
             _store.Save(settings);
-            if (languageChanged) _applyLanguage(settings.Language);
+            if (languageChanged)
+            {
+                _applyLanguage(settings.Language);
+                RefreshPreferenceBindings();
+            }
+
             StatusMessage = "Preferencias guardadas localmente.";
             PreferencesChanged?.Invoke(this, EventArgs.Empty);
         }
@@ -157,16 +164,17 @@ public partial class SettingsViewModel : ObservableObject
     }
 
     private VpsDeskSettings ToSettings()
-        => new(
-            SelectedLanguage switch
+        => _preferences with
+        {
+            Language = SelectedLanguage switch
             {
                 "Español" => "es-ES",
                 "English" => "en-US",
                 _ => "system"
             },
-            RefreshIntervalSeconds,
-            BackupBeforeRemoteSave,
-            TerminalFontSize,
-            TerminalScrollbackLines,
-            ConfirmMultilineTerminalPaste);
+            BackupBeforeRemoteSave = BackupBeforeRemoteSave,
+            TerminalFontSize = TerminalFontSize,
+            TerminalScrollbackLines = TerminalScrollbackLines,
+            ConfirmMultilineTerminalPaste = ConfirmMultilineTerminalPaste
+        };
 }

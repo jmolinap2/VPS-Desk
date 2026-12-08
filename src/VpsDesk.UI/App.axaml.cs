@@ -7,6 +7,7 @@ using VpsDesk.Application.Logging;
 using VpsDesk.Application.Updates;
 using VpsDesk.Desktop.Localization;
 using VpsDesk.Desktop.Services;
+using VpsDesk.Desktop.Themes;
 using VpsDesk.Desktop.ViewModels;
 using VpsDesk.Desktop.Views;
 using VpsDesk.Infrastructure.AppBackups;
@@ -55,6 +56,7 @@ public partial class App : Avalonia.Application
         var appSettingsStore = new AppSettingsStore();
         var appSettings = appSettingsStore.Load();
         ApplyLanguagePreference(appSettings.Language);
+        ThemeService.Apply(this, appSettings);
 
         var bootstrap = BootstrapServerProfileLoader.Load();
         var store = new ServerProfileStore();
@@ -103,7 +105,8 @@ public partial class App : Avalonia.Application
         viewModel.InitializeSecurity(security);
         viewModel.InitializeTerminal(terminal);
         var updates = new UpdatesViewModel(AppUpdatePlatform.Current, new AppUpdateService());
-        viewModel.InitializeSettings(appSettingsStore, appSettings, ApplyLanguagePreference, updates);
+        viewModel.InitializeSettings(appSettingsStore, appSettings, ApplyLanguagePreference, updates,
+            settings => ThemeService.Apply(this, settings));
         // Consulta en segundo plano al abrir; solo avisa si hay una versión más nueva.
         updates.IsIdle = () => !viewModel.DeploymentsModule.IsDeploymentRunning;
         _ = updates.CheckOnStartupAsync();

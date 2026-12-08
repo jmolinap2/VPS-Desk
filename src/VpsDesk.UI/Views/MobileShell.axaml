@@ -65,7 +65,7 @@
   <Grid RowDefinitions="56,*">
 
     <!-- barra superior -->
-    <Border Grid.Row="0" Background="#0E1219" BorderBrush="#202734" BorderThickness="0,0,0,1">
+    <Border Grid.Row="0" Background="{DynamicResource Brush.Surface.Bar}" BorderBrush="{DynamicResource Brush.Border.Subtle}" BorderThickness="0,0,0,1">
       <Grid ColumnDefinitions="Auto,*,Auto">
         <Button x:Name="MenuButton" Click="OnMenuButtonClick"
                 Background="Transparent" BorderThickness="0"
@@ -77,10 +77,13 @@
                     FontSize="16" FontWeight="SemiBold"
                     VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="2,0,8,0" />
         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="0,0,14,0">
+          <!-- solo con el teclado abierto: lo cierra y devuelve los botones que se ocultaron -->
+          <Button Classes="btn-primary kb-only" MinHeight="40" Padding="16,0" VerticalContentAlignment="Center"
+                  Content="{DynamicResource Files_EditorDone}" Click="OnKeyboardDoneClick" />
           <Button Command="{Binding RefreshCommand}" IsVisible="{Binding IsDashboardPage}"
                   Width="40" Height="40" Padding="0" Background="Transparent" BorderThickness="0"
                   HorizontalContentAlignment="Center" VerticalContentAlignment="Center">
-            <TextBlock Text="&#8635;" FontSize="19" Foreground="#9AA4B2" />
+            <TextBlock Text="&#8635;" FontSize="19" Foreground="{DynamicResource Brush.Text.Secondary}" />
           </Button>
           <Ellipse Width="8" Height="8" VerticalAlignment="Center"
                    Fill="{Binding ConnectionStatus, Converter={StaticResource ConnectionToBrush}}" />
@@ -97,30 +100,30 @@
 
     <!-- cajón de navegación -->
     <Border x:Name="Drawer" Classes="drawer" Grid.RowSpan="2" Width="270" HorizontalAlignment="Left"
-            Background="#0E1219" BorderBrush="#202734" BorderThickness="0,0,1,0">
+            Background="{DynamicResource Brush.Surface.Bar}" BorderBrush="{DynamicResource Brush.Border.Subtle}" BorderThickness="0,0,1,0">
       <Grid RowDefinitions="72,60,90,*">
         <StackPanel Margin="20,18,12,12">
           <TextBlock Text="VPS Desk" FontSize="22" FontWeight="SemiBold" />
-          <TextBlock Text="{DynamicResource App_Subtitle}" FontSize="11" Foreground="#8290A3" />
+          <TextBlock Text="{DynamicResource App_Subtitle}" FontSize="11" Foreground="{DynamicResource Brush.Text.Tertiary}" />
         </StackPanel>
 
-        <Border Grid.Row="1" Margin="12,4" Padding="12,8" Background="#151B25" CornerRadius="8">
+        <Border Grid.Row="1" Margin="12,4" Padding="12,8" Background="{DynamicResource Brush.Surface.Raised}" CornerRadius="{DynamicResource Radius.S}">
           <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
             <StackPanel>
-              <TextBlock Text="SERVIDOR" FontSize="10" FontWeight="Bold" Foreground="#66758A" />
+              <TextBlock Text="SERVIDOR" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Brush.Text.Tertiary}" />
               <TextBlock Text="{Binding SelectedServerName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-              <TextBlock Text="{Binding ConnectionStatus}" FontSize="10" Foreground="#8290A3" />
+              <TextBlock Text="{Binding ConnectionStatus}" FontSize="10" Foreground="{DynamicResource Brush.Text.Tertiary}" />
             </StackPanel>
             <Ellipse Grid.Column="1" Width="8" Height="8" VerticalAlignment="Center"
                      Fill="{Binding ConnectionStatus, Converter={StaticResource ConnectionToBrush}}" />
           </Grid>
         </Border>
 
-        <Border Grid.Row="2" Margin="12,5" Padding="10,8" Background="#101720" BorderBrush="#202A38" BorderThickness="1" CornerRadius="8">
+        <Border Grid.Row="2" Margin="12,5" Padding="10,8" Background="{DynamicResource Brush.Surface.Inset}" BorderBrush="{DynamicResource Brush.Border.Subtle}" BorderThickness="1" CornerRadius="{DynamicResource Radius.S}">
           <StackPanel Spacing="4">
             <Grid ColumnDefinitions="*,Auto">
-              <TextBlock Text="PROYECTO ACTIVO" FontSize="10" FontWeight="Bold" Foreground="#66758A" />
-              <TextBlock Grid.Column="1" Text="{Binding ActiveProjectMode}" FontSize="10" Foreground="#5EEAD4" TextTrimming="CharacterEllipsis" MaxWidth="105" />
+              <TextBlock Text="PROYECTO ACTIVO" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Brush.Text.Tertiary}" />
+              <TextBlock Grid.Column="1" Text="{Binding ActiveProjectMode}" FontSize="10" Foreground="{DynamicResource Brush.Accent.Text}" TextTrimming="CharacterEllipsis" MaxWidth="105" />
             </Grid>
             <ComboBox ItemsSource="{Binding ProjectsModule.AssociatedProjects}"
                       SelectedItem="{Binding ProjectsModule.SelectedProject}"
@@ -132,13 +135,13 @@
                 </DataTemplate>
               </ComboBox.ItemTemplate>
             </ComboBox>
-            <TextBlock Text="{Binding ActiveProjectContext}" FontSize="10" Foreground="#66758A" TextTrimming="CharacterEllipsis" />
+            <TextBlock Text="{Binding ActiveProjectContext}" FontSize="10" Foreground="{DynamicResource Brush.Text.Tertiary}" TextTrimming="CharacterEllipsis" />
           </StackPanel>
         </Border>
 
         <ScrollViewer Grid.Row="3">
           <StackPanel Margin="4,10">
-            <TextBlock Text="SERVIDOR" FontSize="10" FontWeight="Bold" Foreground="#56657A" Margin="14,4,0,5" />
+            <TextBlock Text="SERVIDOR" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Brush.Text.Tertiary}" Margin="14,4,0,5" />
             <Button Classes="nav" Classes.active="{Binding IsServersPage}" Content="{DynamicResource Nav_Servers}" Command="{Binding NavigateCommand}" CommandParameter="Servers" Click="OnNavItemClick" />
             <Button Classes="nav" Classes.active="{Binding IsDashboardPage}" Content="{DynamicResource Nav_Dashboard}" Command="{Binding NavigateCommand}" CommandParameter="Dashboard" Click="OnNavItemClick" />
             <Button Classes="nav" Classes.active="{Binding IsContainersPage}" Content="{DynamicResource Nav_Containers}" Command="{Binding NavigateCommand}" CommandParameter="Containers" Click="OnNavItemClick" />
@@ -148,14 +151,14 @@
             <Button Classes="nav" Classes.active="{Binding IsTerminalPage}" Content="{DynamicResource Nav_Terminal}" Command="{Binding NavigateCommand}" CommandParameter="Terminal" Click="OnNavItemClick" />
             <Button Classes="nav" Classes.active="{Binding IsSecurityPage}" Content="{DynamicResource Nav_Security}" Command="{Binding NavigateCommand}" CommandParameter="Security" Click="OnNavItemClick" />
 
-            <Border Height="1" Background="#202734" Margin="12,10" />
-            <TextBlock Text="PROYECTO" FontSize="10" FontWeight="Bold" Foreground="#56657A" Margin="14,2,0,5" />
+            <Border Height="1" Background="{DynamicResource Brush.Border.Subtle}" Margin="12,10" />
+            <TextBlock Text="PROYECTO" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Brush.Text.Tertiary}" Margin="14,2,0,5" />
             <Button Classes="nav" Classes.active="{Binding IsProjectsPage}" Content="{Binding LocalizedProjectsNavigationLabel}" Command="{Binding NavigateCommand}" CommandParameter="Projects" Click="OnNavItemClick" />
             <Button Classes="nav" Classes.active="{Binding IsDeploymentsPage}" Content="{DynamicResource Nav_Deployments}" Command="{Binding NavigateCommand}" CommandParameter="Deployments" Click="OnNavItemClick" />
             <Button Classes="nav" Classes.active="{Binding IsBackupsPage}" Content="{DynamicResource Nav_Backups}" Command="{Binding NavigateCommand}" CommandParameter="Backups" Click="OnNavItemClick" />
             <Button Classes="nav" Classes.active="{Binding IsEnvironmentPage}" Content="{DynamicResource Nav_Environment}" Command="{Binding NavigateCommand}" CommandParameter="Environment" Click="OnNavItemClick" />
 
-            <Border Height="1" Background="#202734" Margin="12,12" />
+            <Border Height="1" Background="{DynamicResource Brush.Border.Subtle}" Margin="12,12" />
             <Button Classes="nav" Classes.active="{Binding IsSettingsPage}" Content="{DynamicResource Nav_Settings}" Command="{Binding NavigateCommand}" CommandParameter="Settings" Click="OnNavItemClick" />
           </StackPanel>
         </ScrollViewer>

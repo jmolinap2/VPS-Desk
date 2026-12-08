@@ -1,6 +1,7 @@
 using System.Globalization;
 using Avalonia.Data.Converters;
 using Avalonia.Media;
+using VpsDesk.Desktop.Themes;
 
 namespace VpsDesk.Desktop.Converters;
 
@@ -11,10 +12,10 @@ namespace VpsDesk.Desktop.Converters;
 /// </summary>
 public sealed class UsageToBrushConverter : IValueConverter
 {
-    private static readonly IBrush Normal = Brush.Parse("#22C55E");
-    private static readonly IBrush Warning = Brush.Parse("#F59E0B");
-    private static readonly IBrush Critical = Brush.Parse("#EF4444");
-    private static readonly IBrush Neutral = Brush.Parse("#64748B");
+    private static IBrush Normal => ThemeService.Brush("Success");
+    private static IBrush Warning => ThemeService.Brush("Warning");
+    private static IBrush Critical => ThemeService.Brush("Danger");
+    private static IBrush Neutral => ThemeService.Brush("Text.Tertiary");
 
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
@@ -61,9 +62,9 @@ public sealed class UsageToBrushConverter : IValueConverter
 
 public sealed class ConnectionToBrushConverter : IValueConverter
 {
-    private static readonly IBrush Online = Brush.Parse("#22C55E");
-    private static readonly IBrush Offline = Brush.Parse("#EF4444");
-    private static readonly IBrush Pending = Brush.Parse("#64748B");
+    private static IBrush Online => ThemeService.Brush("Success");
+    private static IBrush Offline => ThemeService.Brush("Danger");
+    private static IBrush Pending => ThemeService.Brush("Text.Tertiary");
 
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
@@ -80,8 +81,8 @@ public sealed class ConnectionToBrushConverter : IValueConverter
 
 public sealed class CapabilityToBrushConverter : IValueConverter
 {
-    private static readonly IBrush Available = Brush.Parse("#22C55E");
-    private static readonly IBrush Unavailable = Brush.Parse("#64748B");
+    private static IBrush Available => ThemeService.Brush("Success");
+    private static IBrush Unavailable => ThemeService.Brush("Text.Tertiary");
 
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {

@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.Input;
 using VpsDesk.Application.Abstractions;
 using VpsDesk.Desktop.Services;
 using VpsDesk.Domain.Servers;
+using VpsDesk.Domain.Telemetry;
 
 namespace VpsDesk.Desktop.ViewModels;
 
@@ -186,7 +187,7 @@ public partial class MainWindowViewModel : ObservableObject
         EditorProvider = "Hostinger";
         EditorEnvironment = "Production";
         EditorHostKeyFingerprint = string.Empty;
-        ServerEditorMessage = "Create a profile. Passwords/passphrases are session-only for now.";
+        ServerEditorMessage = "Crea un perfil. Las contraseñas y passphrases solo duran mientras la app está abierta.";
     }
 
     [RelayCommand]
@@ -419,16 +420,7 @@ public partial class MainWindowViewModel : ObservableObject
             if (!ReferenceEquals(_server, server)) return;
             ConnectionStatus = "SSH Online";
 
-            CpuUsage = Math.Clamp(metrics.CpuUsagePercent, 0, 100);
-            MemoryUsage = Math.Clamp(metrics.MemoryUsagePercent, 0, 100);
-            DiskUsage = Math.Clamp(metrics.DiskUsagePercent, 0, 100);
-            Uptime = FormatUptime(metrics.Uptime);
-            LoadSummary = $"Load {metrics.Load1:F2} / {metrics.Load5:F2} / {metrics.Load15:F2}";
-            MemorySummary = $"{FormatBytes(metrics.MemoryUsedBytes)} / {FormatBytes(metrics.MemoryTotalBytes)}";
-            NetworkSummary = $"RX {FormatRate(metrics.NetworkRxBytesPerSecond)} · TX {FormatRate(metrics.NetworkTxBytesPerSecond)}";
-
-            Push(CpuSeries, CpuUsage, 60);
-            Push(MemorySeries, MemoryUsage, 60);
+            ApplyMetrics(metrics);
 
             _consecutiveProbeFailures = 0;
             AutoRefreshEnabled = true;
@@ -457,6 +449,20 @@ public partial class MainWindowViewModel : ObservableObject
         {
             IsRefreshing = false;
         }
+    }
+
+    private void ApplyMetrics(ServerMetrics metrics)
+    {
+        CpuUsage = Math.Clamp(metrics.CpuUsagePercent, 0, 100);
+        MemoryUsage = Math.Clamp(metrics.MemoryUsagePercent, 0, 100);
+        DiskUsage = Math.Clamp(metrics.DiskUsagePercent, 0, 100);
+        Uptime = FormatUptime(metrics.Uptime);
+        LoadSummary = $"Load {metrics.Load1:F2} / {metrics.Load5:F2} / {metrics.Load15:F2}";
+        MemorySummary = $"{FormatBytes(metrics.MemoryUsedBytes)} / {FormatBytes(metrics.MemoryTotalBytes)}";
+        NetworkSummary = $"RX {FormatRate(metrics.NetworkRxBytesPerSecond)} · TX {FormatRate(metrics.NetworkTxBytesPerSecond)}";
+
+        Push(CpuSeries, CpuUsage, 60);
+        Push(MemorySeries, MemoryUsage, 60);
     }
 
     /// <summary>
@@ -490,13 +496,13 @@ public partial class MainWindowViewModel : ObservableObject
 
         if (string.IsNullOrWhiteSpace(EditorName) || string.IsNullOrWhiteSpace(EditorHost) || string.IsNullOrWhiteSpace(EditorUsername))
         {
-            error = "Name, host and username are required.";
+            error = "Faltan datos: nombre, host y usuario son obligatorios.";
             return false;
         }
 
         if (EditorPort is < 1 or > 65535)
         {
-            error = "SSH port must be between 1 and 65535.";
+            error = "El puerto SSH debe estar entre 1 y 65535.";
             return false;
         }
 
@@ -512,7 +518,7 @@ public partial class MainWindowViewModel : ObservableObject
 
         if (auth == SshAuthenticationType.PrivateKey && string.IsNullOrWhiteSpace(EditorPrivateKeyPath))
         {
-            error = "Select or enter a private key path for key authentication.";
+            error = "Indica la ruta de la clave privada para autenticar con clave.";
             return false;
         }
 
@@ -547,7 +553,7 @@ public partial class MainWindowViewModel : ObservableObject
         EditorProvider = server.ProviderLabel ?? string.Empty;
         EditorEnvironment = server.Environment.ToString();
         EditorHostKeyFingerprint = server.HostKeyFingerprintSha256 ?? string.Empty;
-        ServerEditorMessage = "Edit, test, save or activate this profile. Secrets are not persisted.";
+        ServerEditorMessage = "Edita, prueba, guarda o usa este perfil. Los secretos no se guardan.";
     }
 
     /// <summary>Perfil en uso: la lista de servidores lo marca con «En uso».</summary>

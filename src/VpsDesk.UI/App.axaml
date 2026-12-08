@@ -21,8 +21,8 @@
     </FluentTheme>
     <StyleInclude Source="avares://VpsDesk.UI/Themes/Controls.axaml" />
     <Style Selector="Window">
-      <Setter Property="Background" Value="#0B0E13" />
-      <Setter Property="Foreground" Value="#E8EDF5" />
+      <Setter Property="Background" Value="{DynamicResource Brush.Canvas}" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
     </Style>
     <Style Selector="Button.nav">
       <Setter Property="HorizontalContentAlignment" Value="Left" />
@@ -31,34 +31,34 @@
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderBrush" Value="Transparent" />
       <Setter Property="BorderThickness" Value="3,0,0,0" />
-      <Setter Property="CornerRadius" Value="7" />
+      <Setter Property="CornerRadius" Value="{DynamicResource Radius.Button}" />
     </Style>
     <Style Selector="Button.nav:pointerover">
-      <Setter Property="Background" Value="#141B25" />
+      <Setter Property="Background" Value="{DynamicResource Brush.Surface.Inset}" />
     </Style>
     <Style Selector="Button.nav.active">
-      <Setter Property="Background" Value="#182334" />
-      <Setter Property="BorderBrush" Value="#38BDF8" />
-      <Setter Property="Foreground" Value="#F8FAFC" />
+      <Setter Property="Background" Value="{DynamicResource Brush.Nav.Active}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent.Text}" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
       <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
     <Style Selector="Border.card">
-      <Setter Property="Background" Value="#121720" />
-      <Setter Property="BorderBrush" Value="#202A38" />
-      <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="12" />
-      <Setter Property="Padding" Value="18" />
+      <Setter Property="Background" Value="{DynamicResource Brush.Surface.Card}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border.Card}" />
+      <Setter Property="BorderThickness" Value="{DynamicResource Card.BorderThickness}" />
+      <Setter Property="CornerRadius" Value="{DynamicResource Radius.M}" />
+      <Setter Property="Padding" Value="{DynamicResource Space.Card}" />
     </Style>
     <Style Selector="ListBox TextBlock[Text=Success]">
-      <Setter Property="Foreground" Value="#34D399" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Success}" />
       <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
     <Style Selector="ListBox TextBlock[Text=Warning]">
-      <Setter Property="Foreground" Value="#FBBF24" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Warning}" />
       <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
     <Style Selector="ListBox TextBlock[Text=Failed]">
-      <Setter Property="Foreground" Value="#F87171" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Danger}" />
       <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
   </Application.Styles>

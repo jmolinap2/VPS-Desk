@@ -17,26 +17,18 @@
         <Grid RowDefinitions="Auto,Auto" RowSpacing="16">
           <StackPanel Spacing="4">
             <TextBlock Text="{DynamicResource Ui_General}" FontSize="{DynamicResource Font.Size.16}" FontWeight="SemiBold" />
-            <TextBlock Text="{DynamicResource Ui_LanguageAndRefreshFrequency}"
-                       Foreground="{DynamicResource Brush.Text.Tertiary}" />
           </StackPanel>
-          <Grid Grid.Row="1" ColumnDefinitions="220,240" RowDefinitions="Auto,Auto" RowSpacing="12" ColumnSpacing="16">
+          <Grid Grid.Row="1" ColumnDefinitions="220,240" ColumnSpacing="16">
             <TextBlock Text="{DynamicResource Ui_Language}" VerticalAlignment="Center" />
             <ComboBox Grid.Column="1"
                       ItemsSource="{Binding LanguageOptions}"
                       SelectedItem="{Binding SelectedLanguage}" />
-
-            <TextBlock Grid.Row="1" Text="{DynamicResource Ui_AutomaticRefresh}" VerticalAlignment="Center" />
-            <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Spacing="8">
-              <ComboBox Width="110"
-                        ItemsSource="{Binding RefreshIntervalOptions}"
-                        SelectedItem="{Binding RefreshIntervalSeconds}" />
-              <TextBlock Text="{DynamicResource Ui_Seconds}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text.Tertiary}" />
-            </StackPanel>
           </Grid>
         </Grid>
       </Border>
 
+      <views:AppearanceView />
+      <views:RefreshSettingsView />
       <views:LocalBackupsView />
       <views:ActivityLogView DataContext="{Binding Activity}" />
       <CheckBox x:CompileBindings="False"

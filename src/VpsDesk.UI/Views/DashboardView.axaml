@@ -17,7 +17,7 @@
       <!-- acceso directo a despliegues, igual que en el panel del teléfono -->
       <Button Command="{Binding NavigateCommand}" CommandParameter="Deployments"
               Content="{DynamicResource Nav_Deployments}"
-              HorizontalAlignment="Left" Background="{DynamicResource Brush.Accent}" Foreground="White" FontWeight="SemiBold"
+              HorizontalAlignment="Left" Classes="primary-inline" FontWeight="SemiBold"
               Padding="20,11" CornerRadius="{DynamicResource Radius.M}" BorderThickness="0" />
 
       <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="14">

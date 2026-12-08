@@ -12,12 +12,17 @@ namespace VpsDesk.Application.Abstractions;
 /// El ejecutor combina stdout/stderr en el servidor para conservar su orden.
 /// El consumidor debe interpretar controles y sanear antes de mostrar el texto.
 /// </param>
+/// <param name="IsContinuousStream">
+/// El comando emite datos hasta que se cancela (métricas en vivo): su salida estándar no se acumula
+/// y cancelarlo es lo normal, así que no se anota en el registro de actividad.
+/// </param>
 public sealed record SshCommandRequest(
     ServerProfile Server,
     string Command,
     TimeSpan Timeout,
     Action<string>? OutputReceived = null,
-    Action<string, bool>? OutputChunkReceived = null);
+    Action<string, bool>? OutputChunkReceived = null,
+    bool IsContinuousStream = false);
 
 public sealed record SshCommandResult(
     int ExitCode,

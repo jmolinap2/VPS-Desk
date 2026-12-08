@@ -1,5 +1,6 @@
 using System.Text.Json;
 using VpsDesk.Application.Runtime;
+using VpsDesk.Desktop.Themes;
 
 namespace VpsDesk.Desktop.Services;
 
@@ -11,6 +12,17 @@ public sealed record VpsDeskSettings(
     int TerminalScrollbackLines,
     bool ConfirmMultilineTerminalPaste)
 {
+    // Propiedades con valor inicial: un settings.json de una versión anterior se carga sin perder nada.
+    public string Theme { get; init; } = "dark";
+    public string ThemeMode { get; init; } = "dark";
+    public string Accent { get; init; } = "auto";
+    public string ButtonStyle { get; init; } = "auto";
+    public string ButtonShape { get; init; } = "auto";
+    public string Density { get; init; } = "normal";
+    public string UiSize { get; init; } = "normal";
+    public int MeteredRefreshSeconds { get; init; } = 30;
+    public bool PauseRefreshInBackground { get; init; } = true;
+
     public static VpsDeskSettings Default { get; } = new(
         "system",
         10,
@@ -27,6 +39,11 @@ public sealed class AppSettingsStore
         WriteIndented = true,
         PropertyNameCaseInsensitive = true
     };
+
+    public static IReadOnlyList<string> ButtonStyles { get; } = ["auto", "solid", "soft", "outline", "raised", "neon"];
+    public static IReadOnlyList<string> ButtonShapes { get; } = ["auto", "sharp", "round", "pill", "cut"];
+    public static IReadOnlyList<string> Densities { get; } = ["compact", "normal", "wide"];
+    public static IReadOnlyList<string> UiSizes { get; } = ["small", "normal", "large"];
 
     public string SettingsPath { get; } = Path.Combine(VpsDeskDataPaths.RoamingRoot, "settings.json");
 
@@ -58,20 +75,32 @@ public sealed class AppSettingsStore
         var language = settings.Language is "es-ES" or "en-US" or "system"
             ? settings.Language
             : "system";
-        var refresh = settings.RefreshIntervalSeconds is 5 or 10 or 15 or 30 or 60
+        var refresh = RefreshPolicy.Intervals.Contains(settings.RefreshIntervalSeconds)
             ? settings.RefreshIntervalSeconds
             : 10;
+        var metered = RefreshPolicy.MeteredIntervals.Contains(settings.MeteredRefreshSeconds)
+            ? settings.MeteredRefreshSeconds
+            : 30;
         var font = Math.Clamp(settings.TerminalFontSize, 11, 22);
         var scrollback = settings.TerminalScrollbackLines is 1000 or 2500 or 5000 or 10000 or 20000
             ? settings.TerminalScrollbackLines
             : 5000;
+        var theme = ThemeCatalog.Theme(settings.Theme);
 
         return settings with
         {
             Language = language,
             RefreshIntervalSeconds = refresh,
+            MeteredRefreshSeconds = metered,
             TerminalFontSize = font,
-            TerminalScrollbackLines = scrollback
+            TerminalScrollbackLines = scrollback,
+            Theme = theme.Id,
+            ThemeMode = theme.HasLight && settings.ThemeMode == "light" ? "light" : "dark",
+            Accent = ThemeCatalog.Accents.Any(x => x.Id == settings.Accent) ? settings.Accent : "auto",
+            ButtonStyle = ButtonStyles.Contains(settings.ButtonStyle) ? settings.ButtonStyle : "auto",
+            ButtonShape = ButtonShapes.Contains(settings.ButtonShape) ? settings.ButtonShape : "auto",
+            Density = Densities.Contains(settings.Density) ? settings.Density : "normal",
+            UiSize = UiSizes.Contains(settings.UiSize) ? settings.UiSize : "normal"
         };
     }
 }

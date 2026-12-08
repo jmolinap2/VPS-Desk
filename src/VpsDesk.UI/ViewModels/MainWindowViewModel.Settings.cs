@@ -13,11 +13,12 @@ public partial class MainWindowViewModel
         AppSettingsStore store,
         VpsDeskSettings settings,
         Action<string> applyLanguage,
-        UpdatesViewModel updates)
+        UpdatesViewModel updates,
+        Action<VpsDeskSettings> applyAppearance)
     {
         if (_settingsModule != null) return;
 
-        _settingsModule = new SettingsViewModel(store, settings, applyLanguage, updates);
+        _settingsModule = new SettingsViewModel(store, settings, applyLanguage, updates, applyAppearance);
         DeploymentsModule.LocalBackupSettings = _settingsModule;
         _settingsModule.PreferencesChanged += (_, _) => ApplyPreferencesToModules();
         ApplyPreferencesToModules();

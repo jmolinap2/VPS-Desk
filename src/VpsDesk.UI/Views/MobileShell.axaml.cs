@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Platform;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using Avalonia.Threading;
 using VpsDesk.Desktop.ViewModels;
 
@@ -80,7 +81,33 @@ public partial class MobileShell : UserControl
     }
 
     private void ApplyKeyboardInset(double height)
-        => Padding = new Thickness(0, 0, 0, Math.Max(0, height));
+    {
+        // El teclado se mide en puntos de pantalla; el relleno va dentro del contenido escalado.
+        var scale = this.TryFindResource("Ui.Scale", out var value) && value is ScaleTransform transform ? transform.ScaleY : 1;
+        Padding = new Thickness(0, 0, 0, Math.Max(0, height) / scale);
+
+        // Con el teclado abierto queda menos de media pantalla: los pies y adornos fijos marcados
+        // con "kb-hide" ceden su sitio al campo que se edita (ver MobileStyles.axaml).
+        Classes.Set("keyboard-open", height > 0);
+
+        // Al encogerse la pantalla el campo enfocado puede quedar fuera de la vista; se espera
+        // a que termine la transición del relleno antes de desplazarlo.
+        if (height > 0) DispatcherTimer.RunOnce(BringFocusedFieldIntoView, TimeSpan.FromMilliseconds(260));
+    }
+
+    private void BringFocusedFieldIntoView()
+    {
+        // El margen superior deja ver también la etiqueta del campo.
+        if (TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is TextBox box)
+            box.BringIntoView(new Rect(0, -32, box.Bounds.Width, box.Bounds.Height + 44));
+    }
+
+    private void OnKeyboardDoneClick(object? sender, RoutedEventArgs e)
+    {
+        Focusable = true;
+        Focus();   // quita el foco al campo de texto: se cierra el teclado
+        ApplyKeyboardInset(0);
+    }
 
     // Botón/gesto «atrás» de Android: cierra lo último que se abrió antes de salir de la app.
     // Orden: cajón → hoja o modal abierto → volver al Panel. Solo desde el Panel, sin nada

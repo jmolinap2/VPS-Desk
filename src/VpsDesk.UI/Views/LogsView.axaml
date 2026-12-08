@@ -7,23 +7,23 @@
     <Grid ColumnDefinitions="*,Auto">
       <StackPanel>
         <TextBlock Text="{DynamicResource Logs_Title}" FontSize="18" FontWeight="SemiBold" />
-        <TextBlock Text="{DynamicResource Logs_Subtitle}" Foreground="#8290A3" FontSize="11" />
+        <TextBlock Text="{DynamicResource Logs_Subtitle}" Foreground="{DynamicResource Brush.Text.Tertiary}" FontSize="11" />
       </StackPanel>
-      <TextBlock Grid.Column="1" Text="{Binding LastLoaded}" Foreground="#8290A3" VerticalAlignment="Center" />
+      <TextBlock Grid.Column="1" Text="{Binding LastLoaded}" Foreground="{DynamicResource Brush.Text.Tertiary}" VerticalAlignment="Center" />
     </Grid>
 
     <Border Grid.Row="1" Classes="card">
       <Grid ColumnDefinitions="1.05*,1.55*,0.65*,Auto" ColumnSpacing="12">
         <StackPanel>
-          <TextBlock Text="{DynamicResource Logs_SourceType}" Foreground="#8290A3" FontSize="11" />
+          <TextBlock Text="{DynamicResource Logs_SourceType}" Foreground="{DynamicResource Brush.Text.Tertiary}" FontSize="11" />
           <ComboBox ItemsSource="{Binding SourceTypes}" SelectedItem="{Binding SelectedSourceType}" />
         </StackPanel>
         <StackPanel Grid.Column="1">
-          <TextBlock Text="{DynamicResource Logs_Source}" Foreground="#8290A3" FontSize="11" />
+          <TextBlock Text="{DynamicResource Logs_Source}" Foreground="{DynamicResource Brush.Text.Tertiary}" FontSize="11" />
           <ComboBox ItemsSource="{Binding Sources}" SelectedItem="{Binding SelectedSource}" PlaceholderText="{DynamicResource Logs_SourcePlaceholder}" />
         </StackPanel>
         <StackPanel Grid.Column="2">
-          <TextBlock Text="{DynamicResource Logs_TailLines}" Foreground="#8290A3" FontSize="11" />
+          <TextBlock Text="{DynamicResource Logs_TailLines}" Foreground="{DynamicResource Brush.Text.Tertiary}" FontSize="11" />
           <NumericUpDown Minimum="20" Maximum="5000" Increment="50" Value="{Binding TailLines}" />
         </StackPanel>
         <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="8" VerticalAlignment="Bottom">
@@ -39,8 +39,8 @@
         <Button Grid.Column="1" Content="{DynamicResource Logs_Clear}" Command="{Binding ClearLogsCommand}" Margin="10,0,0,0" />
       </Grid>
 
-      <Border Grid.Row="1" Background="#0E131B" CornerRadius="8" Padding="10">
-        <TextBlock Text="{Binding StatusMessage}" Foreground="#8290A3" TextWrapping="Wrap" />
+      <Border Grid.Row="1" Background="{DynamicResource Brush.Surface.Inset}" CornerRadius="{DynamicResource Radius.S}" Padding="10">
+        <TextBlock Text="{Binding StatusMessage}" Foreground="{DynamicResource Brush.Text.Tertiary}" TextWrapping="Wrap" />
       </Border>
 
       <Border Grid.Row="2" Classes="card" Padding="0">
@@ -50,7 +50,7 @@
                  TextWrapping="NoWrap"
                  FontFamily="Cascadia Mono,Consolas,monospace"
                  FontSize="12"
-                 Background="#080B10"
+                 Background="{DynamicResource Brush.Surface.Code}"
                  BorderThickness="0"
                  Padding="14"
                  ScrollViewer.HorizontalScrollBarVisibility="Auto"

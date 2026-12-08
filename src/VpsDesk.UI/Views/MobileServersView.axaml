@@ -183,7 +183,7 @@
           </StackPanel>
         </ScrollViewer>
 
-        <StackPanel Grid.Row="2" Spacing="10" Margin="20,8,20,20">
+        <StackPanel Grid.Row="2" Classes="kb-hide" Spacing="10" Margin="20,8,20,20">
           <!-- resultado visible junto a los botones: la tarjeta de la página queda tapada por la hoja -->
           <Border Classes="testResult" Classes.ok="{Binding ServerTestSucceeded}" Classes.failed="{Binding ServerTestFailed}">
             <StackPanel Spacing="8">

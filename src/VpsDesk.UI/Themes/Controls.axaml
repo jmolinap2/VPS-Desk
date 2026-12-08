@@ -1,5 +1,10 @@
 <Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:themes="using:VpsDesk.Desktop.Themes">
+  <!-- Todos los botones siguen la forma elegida; las clases de abajo la ajustan si hace falta. -->
+  <Style Selector="Button">
+    <Setter Property="CornerRadius" Value="{DynamicResource Radius.Button}" />
+  </Style>
   <!--
     Componentes base del sistema de diseño (docs/DESIGN_SYSTEM.md §4), compartidos por escritorio
     y móvil. Solo usan tokens de Themes/Tokens.axaml. Las vistas nuevas o rediseñadas usan estas
@@ -62,10 +67,10 @@
   <!-- ── Superficies (§4.2) ─────────────────────────────────────────────── -->
   <Style Selector="Border.surface">
     <Setter Property="Background" Value="{DynamicResource Brush.Surface.Card}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border.Subtle}" />
-    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border.Card}" />
+    <Setter Property="BorderThickness" Value="{DynamicResource Card.BorderThickness}" />
     <Setter Property="CornerRadius" Value="{DynamicResource Radius.L}" />
-    <Setter Property="Padding" Value="16" />
+    <Setter Property="Padding" Value="{DynamicResource Space.Card}" />
   </Style>
   <Style Selector="Border.surface-inset">
     <Setter Property="Background" Value="{DynamicResource Brush.Surface.Inset}" />
@@ -136,16 +141,16 @@
   </Style>
   <Style Selector="Path.icon.tertiary"><Setter Property="Stroke" Value="{DynamicResource Brush.Text.Tertiary}" /></Style>
   <Style Selector="Path.icon.accent"><Setter Property="Stroke" Value="{DynamicResource Brush.Accent.Text}" /></Style>
-  <Style Selector="Path.icon.on-accent"><Setter Property="Stroke" Value="{DynamicResource Brush.Accent.OnAccent}" /></Style>
+  <Style Selector="Path.icon.on-accent"><Setter Property="Stroke" Value="{DynamicResource Brush.Button.Primary.Text}" /></Style>
   <Style Selector="Path.icon.success"><Setter Property="Stroke" Value="{DynamicResource Brush.Success}" /></Style>
   <Style Selector="Path.icon.warning"><Setter Property="Stroke" Value="{DynamicResource Brush.Warning}" /></Style>
   <Style Selector="Path.icon.danger"><Setter Property="Stroke" Value="{DynamicResource Brush.Danger}" /></Style>
 
-  <!-- ── Botones (§4.1): altura 48, verbo concreto, una sola acción principal ── -->
+  <!-- ── Botones (§4.1): verbo concreto, una sola acción principal. Colores, forma y relieve según Apariencia ── -->
   <Style Selector="Button.btn-primary, Button.btn-secondary, Button.btn-ghost, Button.btn-danger">
-    <Setter Property="MinHeight" Value="48" />
+    <Setter Property="MinHeight" Value="{DynamicResource Size.Button}" />
     <Setter Property="Padding" Value="18,0" />
-    <Setter Property="CornerRadius" Value="{DynamicResource Radius.M}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Radius.Button}" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
     <Setter Property="FontSize" Value="14" />
@@ -164,34 +169,40 @@
     <Setter Property="Opacity" Value="0.45" />
   </Style>
 
-  <Style Selector="Button.btn-primary">
-    <Setter Property="Background" Value="{DynamicResource Brush.Accent}" />
-    <Setter Property="Foreground" Value="{DynamicResource Brush.Accent.OnAccent}" />
-    <Setter Property="BorderThickness" Value="0" />
+  <Style Selector="Button.btn-primary, Button.primary-inline">
+    <Setter Property="Background" Value="{DynamicResource Brush.Button.Primary}" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Button.Primary.Text}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Button.Primary.Border}" />
+    <Setter Property="BorderThickness" Value="{DynamicResource Button.BorderThickness}" />
+    <Setter Property="Effect" Value="{DynamicResource Button.Primary.Effect}" />
   </Style>
-  <Style Selector="Button.btn-primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="{DynamicResource Brush.Accent}" />
-    <Setter Property="Foreground" Value="{DynamicResource Brush.Accent.OnAccent}" />
+  <Style Selector="Button.btn-primary:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.primary-inline:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Brush.Button.Primary}" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Button.Primary.Text}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Button.Primary.Border}" />
   </Style>
-  <Style Selector="Button.btn-primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="{DynamicResource Brush.Accent.Pressed}" />
-    <Setter Property="Foreground" Value="{DynamicResource Brush.Accent.OnAccent}" />
+  <Style Selector="Button.btn-primary:disabled /template/ ContentPresenter#PART_ContentPresenter, Button.primary-inline:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Brush.Button.Primary}" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Button.Primary.Text}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Button.Primary.Border}" />
   </Style>
-  <Style Selector="Button.btn-primary:disabled /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="{DynamicResource Brush.Accent}" />
-    <Setter Property="Foreground" Value="{DynamicResource Brush.Accent.OnAccent}" />
+  <Style Selector="Button.btn-primary:pressed /template/ ContentPresenter#PART_ContentPresenter, Button.primary-inline:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Brush.Button.Primary.Pressed}" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Button.Primary.Text}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Button.Primary.Border}" />
   </Style>
 
   <Style Selector="Button.btn-secondary">
-    <Setter Property="Background" Value="{DynamicResource Brush.Surface.Card}" />
+    <Setter Property="Background" Value="{DynamicResource Brush.Button.Secondary}" />
     <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border.Strong}" />
-    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Button.Secondary.Border}" />
+    <Setter Property="BorderThickness" Value="{DynamicResource Button.BorderThickness}" />
+    <Setter Property="Effect" Value="{DynamicResource Button.Secondary.Effect}" />
   </Style>
   <Style Selector="Button.btn-secondary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource Brush.Surface.Raised}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border.Strong}" />
     <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Button.Secondary.Border}" />
   </Style>
   <Style Selector="Button.btn-secondary:pressed /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource Brush.Surface.Inset}" />
@@ -207,16 +218,27 @@
     <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
   </Style>
 
-  <Style Selector="Button.btn-danger">
-    <Setter Property="Background" Value="{DynamicResource Brush.Danger.Subtle}" />
+  <Style Selector="Button.btn-danger, Button.danger-inline">
+    <Setter Property="Background" Value="{DynamicResource Brush.Button.Danger}" />
     <Setter Property="Foreground" Value="{DynamicResource Brush.Danger}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Danger}" />
-    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Button.Danger.Border}" />
+    <Setter Property="BorderThickness" Value="{DynamicResource Button.BorderThickness}" />
+    <Setter Property="Effect" Value="{DynamicResource Button.Danger.Effect}" />
   </Style>
-  <Style Selector="Button.btn-danger:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="{DynamicResource Brush.Danger.Subtle}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Danger}" />
+  <Style Selector="Button.btn-danger:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.danger-inline:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Brush.Button.Danger}" />
     <Setter Property="Foreground" Value="{DynamicResource Brush.Danger}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Button.Danger.Border}" />
+  </Style>
+  <Style Selector="Button.btn-danger:pressed /template/ ContentPresenter#PART_ContentPresenter, Button.danger-inline:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Brush.Button.Danger}" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Danger}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Button.Danger.Border}" />
+  </Style>
+
+  <!-- Forma «cortada»: solo en los botones de acción. -->
+  <Style Selector="Button.btn-primary /template/ ContentPresenter#PART_ContentPresenter, Button.primary-inline /template/ ContentPresenter#PART_ContentPresenter, Button.btn-secondary /template/ ContentPresenter#PART_ContentPresenter, Button.btn-danger /template/ ContentPresenter#PART_ContentPresenter, Button.danger-inline /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="themes:CutCorner.Size" Value="{DynamicResource Button.Cut}" />
   </Style>
 
   <!-- Acción destructiva que hay que encontrar al instante (p. ej. abortar un pase en curso): relleno sólido en vez del tono suave -->
@@ -282,7 +304,7 @@
     <Setter Property="Padding" Value="12,0" />
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderThickness" Value="0" />
-    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Radius.S}" />
     <Setter Property="HorizontalAlignment" Value="Stretch" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -321,12 +343,15 @@
   <Style Selector="ListBox.chips > ListBoxItem:selected">
     <Setter Property="Foreground" Value="{DynamicResource Brush.Accent.OnAccent}" />
   </Style>
+  <!-- El color del texto va en el presentador: el tema base lo repinta ahí al seleccionar. -->
   <Style Selector="ListBox.chips > ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource Brush.Accent}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Accent.OnAccent}" />
   </Style>
   <Style Selector="ListBox.chips > ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource Brush.Accent}" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Accent.OnAccent}" />
   </Style>
 
   <!-- ── Fila de comprobación (prevuelo / postvuelo): icono de estado + texto ── -->

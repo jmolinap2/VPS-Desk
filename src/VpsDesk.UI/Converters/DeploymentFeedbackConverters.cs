@@ -2,23 +2,24 @@ using System.Globalization;
 using Avalonia.Data.Converters;
 using Avalonia.Media;
 using VpsDesk.Application.Deployments;
+using VpsDesk.Desktop.Themes;
 
 namespace VpsDesk.Desktop.Converters;
 
 public sealed class DeploymentStatusMessageConverter : IValueConverter
 {
-    private static readonly IBrush InfoBackground = Brush.Parse("#101B2A");
-    private static readonly IBrush InfoBorder = Brush.Parse("#294A70");
-    private static readonly IBrush InfoForeground = Brush.Parse("#9CC8F5");
-    private static readonly IBrush SuccessBackground = Brush.Parse("#0D241F");
-    private static readonly IBrush SuccessBorder = Brush.Parse("#0F766E");
-    private static readonly IBrush SuccessForeground = Brush.Parse("#7EE7CD");
-    private static readonly IBrush WarningBackground = Brush.Parse("#2A2410");
-    private static readonly IBrush WarningBorder = Brush.Parse("#A16207");
-    private static readonly IBrush WarningForeground = Brush.Parse("#FCD34D");
-    private static readonly IBrush ErrorBackground = Brush.Parse("#2A1215");
-    private static readonly IBrush ErrorBorder = Brush.Parse("#B91C1C");
-    private static readonly IBrush ErrorForeground = Brush.Parse("#FCA5A5");
+    private static IBrush InfoBackground => ThemeService.Brush("Info.Subtle");
+    private static IBrush InfoBorder => ThemeService.Brush("Info.Border");
+    private static IBrush InfoForeground => ThemeService.Brush("Info");
+    private static IBrush SuccessBackground => ThemeService.Brush("Success.Subtle");
+    private static IBrush SuccessBorder => ThemeService.Brush("Success.Border");
+    private static IBrush SuccessForeground => ThemeService.Brush("Success");
+    private static IBrush WarningBackground => ThemeService.Brush("Warning.Subtle");
+    private static IBrush WarningBorder => ThemeService.Brush("Warning.Border");
+    private static IBrush WarningForeground => ThemeService.Brush("Warning");
+    private static IBrush ErrorBackground => ThemeService.Brush("Danger.Subtle");
+    private static IBrush ErrorBorder => ThemeService.Brush("Danger.Border");
+    private static IBrush ErrorForeground => ThemeService.Brush("Danger");
 
     public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
@@ -88,15 +89,15 @@ public sealed class DeploymentStatusMessageConverter : IValueConverter
 
 public sealed class PreflightStatusConverter : IValueConverter
 {
-    private static readonly IBrush PassedBackground = Brush.Parse("#0D241F");
-    private static readonly IBrush PassedBorder = Brush.Parse("#0F766E");
-    private static readonly IBrush PassedForeground = Brush.Parse("#7EE7CD");
-    private static readonly IBrush WarningBackground = Brush.Parse("#2A2410");
-    private static readonly IBrush WarningBorder = Brush.Parse("#A16207");
-    private static readonly IBrush WarningForeground = Brush.Parse("#FCD34D");
-    private static readonly IBrush FailedBackground = Brush.Parse("#2A1215");
-    private static readonly IBrush FailedBorder = Brush.Parse("#B91C1C");
-    private static readonly IBrush FailedForeground = Brush.Parse("#FCA5A5");
+    private static IBrush PassedBackground => ThemeService.Brush("Success.Subtle");
+    private static IBrush PassedBorder => ThemeService.Brush("Success.Border");
+    private static IBrush PassedForeground => ThemeService.Brush("Success");
+    private static IBrush WarningBackground => ThemeService.Brush("Warning.Subtle");
+    private static IBrush WarningBorder => ThemeService.Brush("Warning.Border");
+    private static IBrush WarningForeground => ThemeService.Brush("Warning");
+    private static IBrush FailedBackground => ThemeService.Brush("Danger.Subtle");
+    private static IBrush FailedBorder => ThemeService.Brush("Danger.Border");
+    private static IBrush FailedForeground => ThemeService.Brush("Danger");
 
     public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
@@ -129,15 +130,15 @@ public sealed class PreflightStatusConverter : IValueConverter
 
 public sealed class PostflightStatusConverter : IValueConverter
 {
-    private static readonly IBrush PassedBackground = Brush.Parse("#0D241F");
-    private static readonly IBrush PassedBorder = Brush.Parse("#0F766E");
-    private static readonly IBrush PassedForeground = Brush.Parse("#7EE7CD");
-    private static readonly IBrush WarningBackground = Brush.Parse("#2A2410");
-    private static readonly IBrush WarningBorder = Brush.Parse("#A16207");
-    private static readonly IBrush WarningForeground = Brush.Parse("#FCD34D");
-    private static readonly IBrush FailedBackground = Brush.Parse("#2A1215");
-    private static readonly IBrush FailedBorder = Brush.Parse("#B91C1C");
-    private static readonly IBrush FailedForeground = Brush.Parse("#FCA5A5");
+    private static IBrush PassedBackground => ThemeService.Brush("Success.Subtle");
+    private static IBrush PassedBorder => ThemeService.Brush("Success.Border");
+    private static IBrush PassedForeground => ThemeService.Brush("Success");
+    private static IBrush WarningBackground => ThemeService.Brush("Warning.Subtle");
+    private static IBrush WarningBorder => ThemeService.Brush("Warning.Border");
+    private static IBrush WarningForeground => ThemeService.Brush("Warning");
+    private static IBrush FailedBackground => ThemeService.Brush("Danger.Subtle");
+    private static IBrush FailedBorder => ThemeService.Brush("Danger.Border");
+    private static IBrush FailedForeground => ThemeService.Brush("Danger");
 
     public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {

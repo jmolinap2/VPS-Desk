@@ -24,7 +24,7 @@ public sealed class SshNetCommandExecutor : ISshCommandExecutor
         var result = await ExecuteCoreAsync(request, secret, cancellationToken);
         // Solo los comandos que no terminaron bien: los correctos son demasiados y no explican un fallo.
         // Nunca se registra el texto del comando ni su salida, solo cómo terminó.
-        if (!result.Succeeded)
+        if (!result.Succeeded && !(request.IsContinuousStream && result.Cancelled))
         {
             var level = result.Cancelled ? ActivityLevel.Warning : ActivityLevel.Error;
             ActivityLog.Record(level, "ssh", Describe(result), request.Server.Name, result.Duration);
@@ -161,7 +161,7 @@ public sealed class SshNetCommandExecutor : ISshCommandExecutor
                 }
             }))
             : Task.WhenAll(
-                Task.Run(() => PumpLines(command.OutputStream, stdout, onOutput)),
+                Task.Run(() => PumpLines(command.OutputStream, request.IsContinuousStream ? null : stdout, onOutput)),
                 Task.Run(() => PumpLines(command.ExtendedOutputStream, stderr, onOutput)));
 
         try
@@ -188,14 +188,18 @@ public sealed class SshNetCommandExecutor : ISshCommandExecutor
             false);
     }
 
-    private static void PumpLines(Stream stream, StringBuilder sink, Action<string> onLine)
+    private static void PumpLines(Stream stream, StringBuilder? sink, Action<string> onLine)
     {
         try
         {
             using var reader = new StreamReader(stream, Encoding.UTF8, detectEncodingFromByteOrderMarks: false, bufferSize: 4096, leaveOpen: true);
             while (reader.ReadLine() is { } line)
             {
-                lock (sink) sink.AppendLine(line);
+                if (sink is not null)
+                {
+                    lock (sink) sink.AppendLine(line);
+                }
+
                 try { onLine(line); }
                 catch { /* un observador defectuoso no debe romper el despliegue */ }
             }

@@ -15,8 +15,8 @@
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="Padding" Value="12,10,6,10" />
       <Setter Property="Margin" Value="0,0,0,8" />
-      <Setter Property="Background" Value="#101A28" />
-      <Setter Property="BorderBrush" Value="#1F3B5E" />
+      <Setter Property="Background" Value="{DynamicResource Brush.Info.Subtle}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Info.Border}" />
       <Setter Property="BoxShadow" Value="0 8 24 0 #66000000" />
       <Style.Animations>
         <Animation Duration="0:0:0.20" FillMode="Forward">
@@ -26,28 +26,28 @@
       </Style.Animations>
     </Style>
     <Style Selector="Border.toast.success">
-      <Setter Property="Background" Value="#0E1F1A" />
-      <Setter Property="BorderBrush" Value="#1D6B54" />
+      <Setter Property="Background" Value="{DynamicResource Brush.Success.Subtle}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Success.Border}" />
     </Style>
     <Style Selector="Border.toast.warning">
-      <Setter Property="Background" Value="#241D0D" />
-      <Setter Property="BorderBrush" Value="#7A5F14" />
+      <Setter Property="Background" Value="{DynamicResource Brush.Warning.Subtle}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Warning.Border}" />
     </Style>
     <Style Selector="Border.toast.error">
-      <Setter Property="Background" Value="#2A1315" />
-      <Setter Property="BorderBrush" Value="#8A2F36" />
+      <Setter Property="Background" Value="{DynamicResource Brush.Danger.Subtle}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Danger.Border}" />
     </Style>
 
     <Style Selector="Border.badge">
       <Setter Property="Width" Value="24" />
       <Setter Property="Height" Value="24" />
       <Setter Property="CornerRadius" Value="12" />
-      <Setter Property="Background" Value="#3B82F6" />
+      <Setter Property="Background" Value="{DynamicResource Brush.Info}" />
       <Setter Property="VerticalAlignment" Value="Top" />
     </Style>
-    <Style Selector="Border.toast.success Border.badge"><Setter Property="Background" Value="#34D399" /></Style>
-    <Style Selector="Border.toast.warning Border.badge"><Setter Property="Background" Value="#FBBF24" /></Style>
-    <Style Selector="Border.toast.error Border.badge"><Setter Property="Background" Value="#F87171" /></Style>
+    <Style Selector="Border.toast.success Border.badge"><Setter Property="Background" Value="{DynamicResource Brush.Success}" /></Style>
+    <Style Selector="Border.toast.warning Border.badge"><Setter Property="Background" Value="{DynamicResource Brush.Warning}" /></Style>
+    <Style Selector="Border.toast.error Border.badge"><Setter Property="Background" Value="{DynamicResource Brush.Danger}" /></Style>
 
     <Style Selector="Button.toastClose">
       <Setter Property="Width" Value="36" />
@@ -55,7 +55,7 @@
       <Setter Property="Padding" Value="0" />
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderThickness" Value="0" />
-      <Setter Property="Foreground" Value="#9AA4B2" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Secondary}" />
       <Setter Property="VerticalAlignment" Value="Top" />
       <Setter Property="HorizontalContentAlignment" Value="Center" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -72,15 +72,15 @@
                 PointerPressed="OnToastPressed">
           <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
             <Border Classes="badge">
-              <TextBlock Text="{Binding Glyph}" Foreground="#0B0E13" FontWeight="Bold" FontSize="13"
+              <TextBlock Text="{Binding Glyph}" Foreground="{DynamicResource Brush.Canvas}" FontWeight="Bold" FontSize="13"
                          HorizontalAlignment="Center" VerticalAlignment="Center" />
             </Border>
             <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
               <StackPanel Orientation="Horizontal" Spacing="6">
                 <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis" />
-                <TextBlock Text="{Binding RepeatLabel}" IsVisible="{Binding HasRepeats}" FontSize="11" Foreground="#9AA4B2" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding RepeatLabel}" IsVisible="{Binding HasRepeats}" FontSize="11" Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center" />
               </StackPanel>
-              <SelectableTextBlock Text="{Binding Message}" FontSize="12.5" Foreground="#C9D3E0" TextWrapping="Wrap" />
+              <SelectableTextBlock Text="{Binding Message}" FontSize="12.5" Foreground="{DynamicResource Brush.Text.Primary}" TextWrapping="Wrap" />
             </StackPanel>
             <Button Grid.Column="2" Classes="toastClose" Click="OnCloseClick" AutomationProperties.Name="Cerrar aviso">
               <TextBlock Text="✕" FontSize="12" />

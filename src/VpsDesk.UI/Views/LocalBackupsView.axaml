@@ -46,7 +46,7 @@
           <TextBlock x:Name="PromptError" Foreground="{DynamicResource Brush.Danger}" TextWrapping="Wrap" />
           <WrapPanel HorizontalAlignment="Right">
             <Button Content="{DynamicResource Common_Cancel}" Click="CancelPrompt_Click" Margin="0,0,8,6" />
-            <Button Content="{DynamicResource Common_Accept}" Click="AcceptPrompt_Click" Margin="0,0,0,6" Background="{DynamicResource Brush.Accent}" Foreground="White" />
+            <Button Content="{DynamicResource Common_Accept}" Click="AcceptPrompt_Click" Margin="0,0,0,6" Classes="primary-inline" />
           </WrapPanel>
         </StackPanel>
       </ScrollViewer>

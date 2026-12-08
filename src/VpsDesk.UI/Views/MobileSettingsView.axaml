@@ -40,15 +40,14 @@
           <StackPanel Spacing="12">
             <StackPanel Spacing="2">
               <TextBlock Classes="t-headline" Text="{DynamicResource Ui_General}" />
-              <TextBlock Text="{DynamicResource Ui_LanguageAndRefreshFrequencyLabel}" Classes="t-body-s" />
             </StackPanel>
             <TextBlock Text="{DynamicResource Ui_Language}" Classes="t-label" />
             <ComboBox ItemsSource="{Binding LanguageOptions}" SelectedItem="{Binding SelectedLanguage}" HorizontalAlignment="Stretch" MinHeight="48" />
-            <TextBlock Text="{DynamicResource Ui_AutomaticRefreshSeconds}" Classes="t-label" />
-            <ComboBox ItemsSource="{Binding RefreshIntervalOptions}" SelectedItem="{Binding RefreshIntervalSeconds}" HorizontalAlignment="Stretch" MinHeight="48" />
           </StackPanel>
         </Border>
 
+        <views:AppearanceView />
+        <views:RefreshSettingsView />
         <views:LocalBackupsView />
         <views:ActivityLogView DataContext="{Binding Activity}" />
         <CheckBox x:CompileBindings="False"

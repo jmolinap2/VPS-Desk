@@ -3,12 +3,17 @@
              xmlns:vm="using:VpsDesk.Desktop.ViewModels"
              xmlns:views="using:VpsDesk.Desktop.Views"
              x:Class="VpsDesk.Desktop.Views.MainView"
-             x:DataType="vm:MainWindowViewModel">
+             x:DataType="vm:MainWindowViewModel"
+             FontFamily="{DynamicResource Font.Ui}"
+             Background="{DynamicResource Brush.Canvas}"
+             Foreground="{DynamicResource Brush.Text.Primary}">
   <!--
     Host para plataformas de "single view" (Android, iOS, navegador):
     usa MobileShell (barra superior + cajón de navegación) en vez del
     MainShell de escritorio (sidebar fija de 250px, que no entra en una
     pantalla de teléfono).
   -->
-  <views:MobileShell />
+  <LayoutTransformControl LayoutTransform="{DynamicResource Ui.Scale}">
+    <views:MobileShell />
+  </LayoutTransformControl>
 </UserControl>

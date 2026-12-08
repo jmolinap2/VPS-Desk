@@ -36,8 +36,8 @@
       </StackPanel>
 
       <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-        <TextBlock Text="{DynamicResource Deployments_LastValidation}" Foreground="#66758A" FontSize="10" />
-        <TextBlock Text="{Binding LastChecked}" Foreground="#8290A3" FontSize="11" />
+        <TextBlock Text="{DynamicResource Deployments_LastValidation}" Foreground="{DynamicResource Brush.Text.Tertiary}" FontSize="10" />
+        <TextBlock Text="{Binding LastChecked}" Foreground="{DynamicResource Brush.Text.Tertiary}" FontSize="11" />
       </StackPanel>
     </Grid>
 
@@ -75,15 +75,15 @@
                   </StackPanel>
                   <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                     <Border IsVisible="{Binding IsDeploymentRunning}"
-                            Background="#0E2A24"
-                            BorderBrush="#0F766E"
+                            Background="{DynamicResource Brush.Success.Subtle}"
+                            BorderBrush="{DynamicResource Brush.Success.Border}"
                             BorderThickness="1"
-                            CornerRadius="12"
+                            CornerRadius="{DynamicResource Radius.M}"
                             Padding="10,4">
                       <StackPanel Orientation="Horizontal" Spacing="7">
-                        <Ellipse Width="7" Height="7" Fill="#34D399" VerticalAlignment="Center" />
+                        <Ellipse Width="7" Height="7" Fill="{DynamicResource Brush.Success}" VerticalAlignment="Center" />
                         <TextBlock Text="{Binding StatusMessage}"
-                                   Foreground="#8DE7CE"
+                                   Foreground="{DynamicResource Brush.Accent.Text}"
                                    FontSize="10"
                                    MaxWidth="330"
                                    TextTrimming="CharacterEllipsis" />
@@ -138,7 +138,7 @@
                 <Grid Margin="18" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="12">
                   <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
                     <StackPanel ToolTip.Tip="{DynamicResource Deployments_RemoteRepositoryTooltip}">
-                      <TextBlock Text="{DynamicResource Deployments_RemoteRepository}" Foreground="#8290A3" FontSize="11" />
+                      <TextBlock Text="{DynamicResource Deployments_RemoteRepository}" Foreground="{DynamicResource Brush.Text.Tertiary}" FontSize="11" />
                       <TextBox Text="{Binding RemoteRepositoryPath}" PlaceholderText="/root/mi-app" />
                       <ComboBox Margin="0,5,0,0"
                                 ItemsSource="{Binding AvailableProjects}"
@@ -168,16 +168,16 @@
                   <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="12">
                     <StackPanel ToolTip.Tip="{DynamicResource Deployments_BranchTooltip}">
                       <StackPanel Orientation="Horizontal" Spacing="5" Margin="0,0,0,4">
-                        <TextBlock Text="Git" Foreground="#5EEAD4" FontSize="10" FontWeight="SemiBold" />
-                        <TextBlock Text="·" Foreground="#465468" FontSize="10" />
-                        <TextBlock Text="{DynamicResource Deployments_Branch}" Foreground="#8290A3" FontSize="11" />
+                        <TextBlock Text="Git" Foreground="{DynamicResource Brush.Accent.Text}" FontSize="10" FontWeight="SemiBold" />
+                        <TextBlock Text="·" Foreground="{DynamicResource Brush.Text.Tertiary}" FontSize="10" />
+                        <TextBlock Text="{DynamicResource Deployments_Branch}" Foreground="{DynamicResource Brush.Text.Tertiary}" FontSize="11" />
                       </StackPanel>
                       <ComboBox ItemsSource="{Binding AvailableBranches}"
                                 SelectedItem="{Binding Branch}"
                                 PlaceholderText="{DynamicResource Deployments_BranchPlaceholder}" />
                     </StackPanel>
                     <StackPanel Grid.Column="1">
-                      <TextBlock Text="{DynamicResource Deployments_ComposeFile}" Foreground="#8290A3" FontSize="11" />
+                      <TextBlock Text="{DynamicResource Deployments_ComposeFile}" Foreground="{DynamicResource Brush.Text.Tertiary}" FontSize="11" />
                       <TextBox Text="{Binding ComposeFile}" PlaceholderText="docker-compose.yml" />
                       <ComboBox Margin="0,5,0,0"
                                 ItemsSource="{Binding AvailableComposeFiles}"
@@ -186,7 +186,7 @@
                     </StackPanel>
                   </Grid>
 
-                  <Border Grid.Row="2" Background="#0E131B" BorderBrush="#202A38" BorderThickness="1" CornerRadius="10" Padding="14">
+                  <Border Grid.Row="2" Background="{DynamicResource Brush.Surface.Inset}" BorderBrush="{DynamicResource Brush.Border.Subtle}" BorderThickness="1" CornerRadius="{DynamicResource Radius.M}" Padding="14">
                     <StackPanel Spacing="12">
                       <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                         <StackPanel Spacing="3">
@@ -198,53 +198,53 @@
                         </StackPanel>
                         <Border Grid.Column="1"
                                 IsVisible="{Binding HasProjectRecipe}"
-                                Background="#102A24"
-                                BorderBrush="#0F766E"
+                                Background="{DynamicResource Brush.Accent.Subtle}"
+                                BorderBrush="{DynamicResource Brush.Success.Border}"
                                 BorderThickness="1"
-                                CornerRadius="12"
+                                CornerRadius="{DynamicResource Radius.M}"
                                 Padding="10,4"
                                 VerticalAlignment="Center">
-                          <TextBlock Text="{Binding ProjectRecipeFileName}" Foreground="#5EEAD4" FontSize="10" FontWeight="SemiBold" />
+                          <TextBlock Text="{Binding ProjectRecipeFileName}" Foreground="{DynamicResource Brush.Accent.Text}" FontSize="10" FontWeight="SemiBold" />
                         </Border>
                       </Grid>
 
                       <Border IsVisible="{Binding !HasProjectRecipe}"
-                              Background="#101B2A"
-                              BorderBrush="#294A70"
+                              Background="{DynamicResource Brush.Info.Subtle}"
+                              BorderBrush="{DynamicResource Brush.Info.Border}"
                               BorderThickness="1"
-                              CornerRadius="9"
+                              CornerRadius="{DynamicResource Radius.M}"
                               Padding="12">
                         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="11">
-                          <Border Width="34" Height="34" CornerRadius="17" Background="#17304D" VerticalAlignment="Top">
-                            <TextBlock Text="V" Foreground="#7DD3FC" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                          <Border Width="34" Height="34" CornerRadius="{DynamicResource Radius.L}" Background="{DynamicResource Brush.Info.Subtle}" VerticalAlignment="Top">
+                            <TextBlock Text="V" Foreground="{DynamicResource Brush.Info}" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
                           </Border>
                           <StackPanel Grid.Column="1" Spacing="4">
-                            <TextBlock Text=".vpsdesk.yml · integración opcional del proyecto" FontWeight="SemiBold" Foreground="#B9DBFF" />
+                            <TextBlock Text=".vpsdesk.yml · integración opcional del proyecto" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Text.Primary}" />
                             <TextBlock Text="VPS Desk funciona sin este archivo. Si lo agregas en la raíz del repositorio, el propio proyecto puede describir sus objetivos de despliegue, migraciones y parámetros guiados sin acoplar VPS Desk a una arquitectura concreta."
-                                       Foreground="#8FB5D9" FontSize="11" TextWrapping="Wrap" />
+                                       Foreground="{DynamicResource Brush.Text.Secondary}" FontSize="11" TextWrapping="Wrap" />
                             <TextBlock Text="Targets de despliegue · migraciones · parámetros · versionado con Git"
-                                       Foreground="#7DD3FC" FontSize="10" FontWeight="SemiBold" />
+                                       Foreground="{DynamicResource Brush.Info}" FontSize="10" FontWeight="SemiBold" />
                           </StackPanel>
                         </Grid>
                       </Border>
 
                       <Border IsVisible="{Binding HasProjectRecipe}"
-                              Background="#0D241F"
-                              BorderBrush="#0F766E"
+                              Background="{DynamicResource Brush.Success.Subtle}"
+                              BorderBrush="{DynamicResource Brush.Success.Border}"
                               BorderThickness="1"
-                              CornerRadius="9"
+                              CornerRadius="{DynamicResource Radius.M}"
                               Padding="12,8">
                         <StackPanel Orientation="Horizontal" Spacing="9">
-                          <TextBlock Text="✓" Foreground="#7EE7CD" FontWeight="Bold" VerticalAlignment="Center" />
-                          <TextBlock Text="Integración VPS Desk activa" FontWeight="SemiBold" Foreground="#9AF0D8" VerticalAlignment="Center" />
+                          <TextBlock Text="✓" Foreground="{DynamicResource Brush.Success}" FontWeight="Bold" VerticalAlignment="Center" />
+                          <TextBlock Text="Integración VPS Desk activa" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Success}" VerticalAlignment="Center" />
                           <TextBlock Text="· la receta pertenece al proyecto; el prevuelo y la confirmación siguen siendo obligatorios"
-                                     Foreground="#8FCABC" FontSize="11" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                     Foreground="{DynamicResource Brush.Text.Secondary}" FontSize="11" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                         </StackPanel>
                       </Border>
 
                       <Grid ColumnDefinitions="*,*" ColumnSpacing="18">
                         <StackPanel Spacing="6">
-                          <TextBlock Text="Qué quieres ejecutar" Foreground="#8290A3" FontSize="11" />
+                          <TextBlock Text="Qué quieres ejecutar" Foreground="{DynamicResource Brush.Text.Tertiary}" FontSize="11" />
                           <ListBox Classes="chips" ItemsSource="{Binding QuickChoices}" SelectedItem="{Binding SelectedQuickChoice}">
                             <ListBox.ItemsPanel>
                               <ItemsPanelTemplate>
@@ -260,7 +260,7 @@
                         </StackPanel>
 
                         <StackPanel Grid.Column="1" Spacing="6" IsVisible="{Binding HasMigrationRecipe}">
-                          <TextBlock Text="Migraciones de base de datos" Foreground="#8290A3" FontSize="11" />
+                          <TextBlock Text="Migraciones de base de datos" Foreground="{DynamicResource Brush.Text.Tertiary}" FontSize="11" />
                           <CheckBox Content="Ejecutar migraciones en este pase"
                                     IsChecked="{Binding RunMigrations}"
                                     IsEnabled="{Binding !MigrationOnly}" />
@@ -275,7 +275,7 @@
                             </ComboBox.ItemTemplate>
                           </ComboBox>
                           <StackPanel IsVisible="{Binding RequiresMigrationInput}" Spacing="4">
-                            <TextBlock Text="{Binding MigrationInputLabel}" Foreground="#8290A3" FontSize="10" />
+                            <TextBlock Text="{Binding MigrationInputLabel}" Foreground="{DynamicResource Brush.Text.Tertiary}" FontSize="10" />
                             <TextBox Text="{Binding MigrationInput}" PlaceholderText="{Binding MigrationInputPlaceholder}" />
                           </StackPanel>
                         </StackPanel>
@@ -306,7 +306,7 @@
                         </StackPanel>
                       </Grid>
                         <StackPanel>
-                          <TextBlock Text="{DynamicResource Deployments_HealthUrls}" Foreground="#8290A3" FontSize="11" />
+                          <TextBlock Text="{DynamicResource Deployments_HealthUrls}" Foreground="{DynamicResource Brush.Text.Tertiary}" FontSize="11" />
                           <TextBox Text="{Binding HttpHealthUrls}"
                                    AcceptsReturn="True"
                                    MinHeight="62"
@@ -314,8 +314,8 @@
                                    PlaceholderText="https://app.example.com/health" />
                         </StackPanel>
                       <StackPanel Spacing="4">
-                        <TextBlock Text="Ahorro de datos" Foreground="#8290A3" FontSize="11" />
-                        <TextBlock Text="{Binding DataSaverStatus}" Foreground="#5EEAD4" FontSize="11" TextWrapping="Wrap" />
+                        <TextBlock Text="Ahorro de datos" Foreground="{DynamicResource Brush.Text.Tertiary}" FontSize="11" />
+                        <TextBlock Text="{Binding DataSaverStatus}" Foreground="{DynamicResource Brush.Accent.Text}" FontSize="11" TextWrapping="Wrap" />
                         <ComboBox SelectedIndex="{Binding DataSaverModeIndex}" MinWidth="260" HorizontalAlignment="Left">
                           <ComboBoxItem Content="Automático (solo con red medida)" />
                           <ComboBoxItem Content="Siempre" />
@@ -335,10 +335,10 @@
                           Background="{Binding StatusMessage, Converter={StaticResource DeploymentStatusMessageConverter}, ConverterParameter=background}"
                           BorderBrush="{Binding StatusMessage, Converter={StaticResource DeploymentStatusMessageConverter}, ConverterParameter=border}"
                           BorderThickness="1"
-                          CornerRadius="8"
+                          CornerRadius="{DynamicResource Radius.S}"
                           Padding="11">
                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
-                      <Border Width="25" Height="25" CornerRadius="13"
+                      <Border Width="25" Height="25" CornerRadius="{DynamicResource Radius.M}"
                               BorderBrush="{Binding StatusMessage, Converter={StaticResource DeploymentStatusMessageConverter}, ConverterParameter=border}"
                               BorderThickness="1">
                         <TextBlock Text="{Binding StatusMessage, Converter={StaticResource DeploymentStatusMessageConverter}, ConverterParameter=glyph}"
@@ -366,7 +366,7 @@
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14">
                   <StackPanel Spacing="4">
                     <TextBlock Text="Punto de restauración del servidor" FontWeight="SemiBold" />
-                    <TextBlock Text="{Binding SnapshotSummary}" Foreground="#8290A3" FontSize="11" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding SnapshotSummary}" Foreground="{DynamicResource Brush.Text.Tertiary}" FontSize="11" TextWrapping="Wrap" />
                     <CheckBox Content="Crear un snapshot automáticamente antes de desplegar"
                               IsChecked="{Binding SnapshotBeforeDeploy}"
                               IsVisible="{Binding IsSnapshotConfigured}"
@@ -385,8 +385,8 @@
                   <StackPanel Spacing="4">
                     <TextBlock Text="Copia de la aplicación (descargable)" FontWeight="SemiBold" />
                     <TextBlock Text="PostgreSQL (todas las bases) + proyecto + configuración, guardados en esta máquina con rotación."
-                               Foreground="#8290A3" FontSize="11" TextWrapping="Wrap" />
-                    <TextBlock Text="{Binding AppBackupSummary}" Foreground="#8290A3" FontSize="11" TextWrapping="Wrap" />
+                               Foreground="{DynamicResource Brush.Text.Tertiary}" FontSize="11" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding AppBackupSummary}" Foreground="{DynamicResource Brush.Text.Tertiary}" FontSize="11" TextWrapping="Wrap" />
                     <CheckBox Content="Crear una copia automáticamente antes de desplegar"
                               IsChecked="{Binding BackupBeforeDeploy}"
                               Margin="0,6,0,0" />
@@ -412,16 +412,16 @@
               <Grid RowDefinitions="Auto,*" RowSpacing="10">
                 <StackPanel>
                   <TextBlock Text="{DynamicResource Deployments_Process}" FontSize="16" FontWeight="SemiBold" />
-                  <TextBlock Text="{DynamicResource Deployments_ProcessHelp}" Foreground="#66758A" FontSize="10" TextWrapping="Wrap" />
+                  <TextBlock Text="{DynamicResource Deployments_ProcessHelp}" Foreground="{DynamicResource Brush.Text.Tertiary}" FontSize="10" TextWrapping="Wrap" />
                 </StackPanel>
                 <ScrollViewer Grid.Row="1">
                   <ItemsControl ItemsSource="{Binding Steps}">
                     <ItemsControl.ItemTemplate>
                       <DataTemplate x:DataType="deploy:DeploymentStepResult">
-                        <Border Background="#0E131B" CornerRadius="8" Padding="10" Margin="0,3">
+                        <Border Background="{DynamicResource Brush.Surface.Inset}" CornerRadius="{DynamicResource Radius.S}" Padding="10" Margin="0,3">
                           <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                             <TextBlock Text="{Binding Label}" />
-                            <TextBlock Grid.Column="1" Text="{Binding ExitCode, StringFormat=exit {0}}" Foreground="#66758A" />
+                            <TextBlock Grid.Column="1" Text="{Binding ExitCode, StringFormat=exit {0}}" Foreground="{DynamicResource Brush.Text.Tertiary}" />
                           </Grid>
                         </Border>
                       </DataTemplate>
@@ -431,16 +431,16 @@
               </Grid>
             </Border>
 
-            <Border Grid.Column="1" Classes="card" BorderBrush="#245F54" BorderThickness="1.5" ClipToBounds="True">
+            <Border Grid.Column="1" Classes="card" BorderBrush="{DynamicResource Brush.Success.Border}" BorderThickness="1.5" ClipToBounds="True">
               <Grid RowDefinitions="Auto,Auto,*" RowSpacing="10">
                 <Grid ColumnDefinitions="*,Auto">
                   <StackPanel>
                     <TextBlock Text="{DynamicResource Deployments_Output}" FontSize="18" FontWeight="SemiBold" />
                     <TextBlock Text="{Binding DeploymentOutcomeTitle}" FontWeight="Bold" TextWrapping="Wrap" IsVisible="{Binding HasExecutionActivity}" />
-                    <TextBlock Text="{Binding DeploymentNextAction}" Foreground="#A8B4C5" FontSize="12" TextWrapping="Wrap" IsVisible="{Binding !IsDeploymentRunning}" />
-                    <Border Background="#0E131B" CornerRadius="8" Padding="10" Margin="0,6,0,0" IsVisible="{Binding HasExecutionActivity}">
+                    <TextBlock Text="{Binding DeploymentNextAction}" Foreground="{DynamicResource Brush.Text.Secondary}" FontSize="12" TextWrapping="Wrap" IsVisible="{Binding !IsDeploymentRunning}" />
+                    <Border Background="{DynamicResource Brush.Surface.Inset}" CornerRadius="{DynamicResource Radius.S}" Padding="10" Margin="0,6,0,0" IsVisible="{Binding HasExecutionActivity}">
                       <StackPanel Spacing="3">
-                        <TextBlock Text="Configuración del pase" Foreground="#8290A3" FontSize="11" />
+                        <TextBlock Text="Configuración del pase" Foreground="{DynamicResource Brush.Text.Tertiary}" FontSize="11" />
                         <TextBlock Text="{Binding ActiveDeploymentSummary}" TextWrapping="Wrap" />
                         <WrapPanel Margin="0,5,0,0">
                           <Button Content="Pausar" Command="{Binding PauseDeploymentCommand}" IsVisible="{Binding CanPauseDeployment}" Classes="btn-secondary" Margin="0,0,8,0" />
@@ -472,28 +472,28 @@
                               Spacing="8"
                               VerticalAlignment="Center"
                               IsVisible="{Binding IsDeploymentRunning}">
-                    <Ellipse Width="9" Height="9" Fill="#34D399" />
-                    <TextBlock Text="LIVE" Foreground="#5EEAD4" FontSize="10" FontWeight="Bold" />
+                    <Ellipse Width="9" Height="9" Fill="{DynamicResource Brush.Success}" />
+                    <TextBlock Text="LIVE" Foreground="{DynamicResource Brush.Accent.Text}" FontSize="10" FontWeight="Bold" />
                   </StackPanel>
                 </Grid>
 
                 <StackPanel Grid.Row="1" Spacing="8">
                   <views:DeploymentJet HorizontalAlignment="Stretch" IsVisible="{Binding ShowProgressJet}" />
-                  <TextBlock Text="{Binding DeploymentProgressText}" Foreground="#F1F5F9" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap"
+                  <TextBlock Text="{Binding DeploymentProgressText}" Foreground="{DynamicResource Brush.Text.Primary}" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap"
                              IsVisible="{Binding IsDeploymentRunning}" views:DeploymentAttention.IsRunning="{Binding IsDeploymentRunning}" />
                   <ProgressBar IsVisible="{Binding IsDeploymentRunning}"
                                Minimum="0"
                                Maximum="100"
                                Value="{Binding DeploymentProgressPercent}"
                                Height="7"
-                               Foreground="#14B8A6"
-                               Background="#17252B" />
-                  <TextBlock Text="{Binding DeploymentLastActivity}" Foreground="#94A3B8" FontSize="11" IsVisible="{Binding HasExecutionActivity}" />
+                               Foreground="{DynamicResource Brush.Accent}"
+                               Background="{DynamicResource Brush.Surface.Inset}" />
+                  <TextBlock Text="{Binding DeploymentLastActivity}" Foreground="{DynamicResource Brush.Text.Secondary}" FontSize="11" IsVisible="{Binding HasExecutionActivity}" />
                   <WrapPanel IsVisible="{Binding HasExecutionActivity}">
                     <Button Content="{DynamicResource Report_Copy}" Tag="run" Click="OnReportCopyClick" IsVisible="{Binding CanShareRunReport}" Margin="0,0,8,4" />
                     <Button Content="{DynamicResource Report_Save}" Tag="run" Click="OnReportSaveClick" IsVisible="{Binding CanShareRunReport}" Margin="0,0,12,4" />
                     <Button Content="{Binding OutputFollowLabel}" Command="{Binding ToggleOutputFollowCommand}" Margin="0,0,12,4" />
-                    <TextBlock Text="{Binding OutputFollowHint}" Foreground="#94A3B8" FontSize="11" VerticalAlignment="Center" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding OutputFollowHint}" Foreground="{DynamicResource Brush.Text.Secondary}" FontSize="11" VerticalAlignment="Center" TextWrapping="Wrap" />
                   </WrapPanel>
                 </StackPanel>
 
@@ -507,8 +507,8 @@
                          TextWrapping="NoWrap"
                          FontFamily="Cascadia Mono,Consolas,monospace"
                          FontSize="13"
-                         Foreground="#CBD5E1"
-                         Background="#05080C"
+                         Foreground="{DynamicResource Brush.Code.Text}"
+                         Background="{DynamicResource Brush.Surface.Code}"
                          BorderThickness="0"
                          Padding="16"
                          ScrollViewer.HorizontalScrollBarVisibility="Auto"
@@ -526,19 +526,19 @@
         <Grid RowDefinitions="Auto,*" RowSpacing="10">
           <StackPanel>
             <TextBlock Text="{DynamicResource Deployments_History}" FontSize="16" FontWeight="SemiBold" />
-            <TextBlock Text="{DynamicResource Deployments_HistoryHelp}" Foreground="#66758A" FontSize="11" />
+            <TextBlock Text="{DynamicResource Deployments_HistoryHelp}" Foreground="{DynamicResource Brush.Text.Tertiary}" FontSize="11" />
           </StackPanel>
           <ListBox Grid.Row="1" ItemsSource="{Binding DeploymentHistory}" SelectedItem="{Binding SelectedHistoryEntry}">
             <ListBox.ItemTemplate>
               <DataTemplate x:DataType="activity:OperationHistoryEntry">
-                <Border Background="#0E131B" CornerRadius="8" Padding="11" Margin="0,3">
+                <Border Background="{DynamicResource Brush.Surface.Inset}" CornerRadius="{DynamicResource Radius.S}" Padding="11" Margin="0,3">
                   <StackPanel Spacing="3">
                     <Grid ColumnDefinitions="*,Auto">
-                      <TextBlock Text="{Binding StartedAt, StringFormat={}{0:dd/MM/yyyy HH:mm:ss}}" Foreground="#8290A3" />
+                      <TextBlock Text="{Binding StartedAt, StringFormat={}{0:dd/MM/yyyy HH:mm:ss}}" Foreground="{DynamicResource Brush.Text.Tertiary}" />
                       <TextBlock Grid.Column="1" Text="{Binding Outcome}" FontWeight="SemiBold" />
                     </Grid>
                     <TextBlock Text="{Binding Summary}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                    <TextBlock Text="{Binding ServerName}" Foreground="#66758A" FontSize="10" />
+                    <TextBlock Text="{Binding ServerName}" Foreground="{DynamicResource Brush.Text.Tertiary}" FontSize="10" />
                   </StackPanel>
                 </Border>
               </DataTemplate>
@@ -556,21 +556,21 @@
               <Button Grid.Column="2" Content="{DynamicResource Report_Save}" Tag="history" Click="OnReportSaveClick" IsEnabled="{Binding CanShareHistoryReport}" />
             </Grid>
             <Grid ColumnDefinitions="160,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="6">
-              <TextBlock Text="Servidor" Foreground="#66758A" />
+              <TextBlock Text="Servidor" Foreground="{DynamicResource Brush.Text.Tertiary}" />
               <TextBlock Grid.Column="1" Text="{Binding SelectedHistoryEntry.ServerName}" />
-              <TextBlock Grid.Row="1" Text="Entorno" Foreground="#66758A" />
+              <TextBlock Grid.Row="1" Text="Entorno" Foreground="{DynamicResource Brush.Text.Tertiary}" />
               <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding SelectedHistoryEntry.Environment}" />
-              <TextBlock Grid.Row="2" Text="Repositorio" Foreground="#66758A" />
+              <TextBlock Grid.Row="2" Text="Repositorio" Foreground="{DynamicResource Brush.Text.Tertiary}" />
               <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding SelectedHistoryEntry.RemoteRepositoryPath}" />
-              <TextBlock Grid.Row="3" Text="Rama" Foreground="#66758A" />
+              <TextBlock Grid.Row="3" Text="Rama" Foreground="{DynamicResource Brush.Text.Tertiary}" />
               <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding SelectedHistoryEntry.Branch}" />
-              <TextBlock Grid.Row="4" Text="Compose" Foreground="#66758A" />
+              <TextBlock Grid.Row="4" Text="Compose" Foreground="{DynamicResource Brush.Text.Tertiary}" />
               <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding SelectedHistoryEntry.ComposeFile}" />
-              <TextBlock Grid.Row="5" Text="Resultado" Foreground="#66758A" />
+              <TextBlock Grid.Row="5" Text="Resultado" Foreground="{DynamicResource Brush.Text.Tertiary}" />
               <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding SelectedHistoryEntry.Outcome}" />
-              <TextBlock Grid.Row="6" Text="Duración" Foreground="#66758A" />
+              <TextBlock Grid.Row="6" Text="Duración" Foreground="{DynamicResource Brush.Text.Tertiary}" />
               <TextBlock Grid.Row="6" Grid.Column="1" Text="{Binding SelectedHistoryEntry.Duration, StringFormat={}{0:g}}" />
-              <TextBlock Grid.Row="7" Text="Paso fallido" Foreground="#66758A" />
+              <TextBlock Grid.Row="7" Text="Paso fallido" Foreground="{DynamicResource Brush.Text.Tertiary}" />
               <TextBlock Grid.Row="7" Grid.Column="1" Text="{Binding SelectedHistoryEntry.FailedStep}" />
             </Grid>
             <TextBlock Text="{DynamicResource Deployments_HistoryChecks}" FontWeight="SemiBold" Margin="0,8,0,0" />
@@ -586,7 +586,7 @@
                      MinHeight="260"
                      TextWrapping="NoWrap"
                      FontFamily="Cascadia Mono,Consolas,monospace"
-                     Background="#080B10" />
+                     Background="{DynamicResource Brush.Surface.Code}" />
           </StackPanel>
         </ScrollViewer>
       </Border>

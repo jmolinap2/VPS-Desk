@@ -375,6 +375,7 @@
   "Deployments_Execution": "Execution",
   "Deployments_Live": "Live",
   "Deployments_Minimize": "Minimize",
+  "Deployments_Paused": "Pause requested",
   "Updates_PromptTitle": "Update available",
   "Updates_Install": "Install",
   "Updates_NotNow": "Not now",

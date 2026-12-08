@@ -15,6 +15,7 @@ public partial class DeploymentsViewModel
     partial void OnHasDeploymentRecoveryChanged(bool value)
     {
         OnPropertyChanged(nameof(HasExecutionActivity));
+        OnPropertyChanged(nameof(ShowDeploymentRecovery));
         OnPropertyChanged(nameof(CanRestartDeployment));
     }
     [ObservableProperty] private bool _recoveryReviewConfirmed;

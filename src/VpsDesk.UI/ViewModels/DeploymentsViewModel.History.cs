@@ -159,6 +159,9 @@ public partial class DeploymentsViewModel
 
 
     public bool IsNewDeploymentView => !IsHistoryView;
+    // Con un pase corriendo, Prevuelo/Desplegar no sirven y el aviso de recuperación es del pase anterior.
+    public bool ShowDeploymentActionBar => IsNewDeploymentView && !IsDeploymentRunning;
+    public bool ShowDeploymentRecovery => HasDeploymentRecovery && !IsDeploymentRunning;
     public bool HasSelectedHistoryEntry => SelectedHistoryEntry is not null;
 
     // La vista móvil solo muestra la tarjeta de ejecución (progreso + salida)
@@ -168,7 +171,10 @@ public partial class DeploymentsViewModel
     public event EventHandler? HistoryChanged;
 
     partial void OnIsHistoryViewChanged(bool value)
-        => OnPropertyChanged(nameof(IsNewDeploymentView));
+    {
+        OnPropertyChanged(nameof(IsNewDeploymentView));
+        OnPropertyChanged(nameof(ShowDeploymentActionBar));
+    }
 
     partial void OnSelectedHistoryEntryChanged(OperationHistoryEntry? value)
     {
@@ -180,6 +186,8 @@ public partial class DeploymentsViewModel
     partial void OnIsDeploymentRunningChanged(bool value)
     {
         OnPropertyChanged(nameof(ShowProgressJet));
+        OnPropertyChanged(nameof(ShowDeploymentActionBar));
+        OnPropertyChanged(nameof(ShowDeploymentRecovery));
         OnPropertyChanged(nameof(HasExecutionActivity));
         OnPropertyChanged(nameof(CanAbortDeployment));
         OnPropertyChanged(nameof(CanMinimizeDeployment));

@@ -258,20 +258,32 @@
         <!-- ejecución: progreso + (Salida | Pasos) en pestañas -->
         <Border Classes="surface" IsVisible="{Binding HasExecutionActivity}">
           <StackPanel Spacing="12">
-            <Grid ColumnDefinitions="*,Auto">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
               <TextBlock Classes="t-headline" Text="{DynamicResource Deployments_Execution}" VerticalAlignment="Center" />
-              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                <Border Classes="status success" IsVisible="{Binding IsDeploymentRunning}" VerticalAlignment="Center">
+              <Panel Grid.Column="1" IsVisible="{Binding IsDeploymentRunning}" VerticalAlignment="Center">
+                <Border Classes="status success" IsVisible="{Binding !IsDeploymentPauseRequested}">
                   <TextBlock Text="{DynamicResource Deployments_Live}" />
                 </Border>
-                <Button Classes="btn-secondary" Content="{DynamicResource Deployments_Minimize}"
-                        Command="{Binding MinimizeDeploymentCommand}" IsVisible="{Binding CanMinimizeDeployment}" />
-                <Button Classes="btn-secondary" Content="Pausar" Command="{Binding PauseDeploymentCommand}" IsVisible="{Binding CanPauseDeployment}" />
-                <Button Classes="btn-primary" Content="Continuar" Command="{Binding ResumeDeploymentCommand}" IsVisible="{Binding CanResumeDeployment}" />
-                <Button Classes="btn-danger prominent" Content="Detener" Command="{Binding AbortDeploymentCommand}"
-                        IsVisible="{Binding CanAbortDeployment}" />
-              </StackPanel>
+                <Border Classes="status warning" IsVisible="{Binding IsDeploymentPauseRequested}">
+                  <TextBlock Text="{DynamicResource Deployments_Paused}" />
+                </Border>
+              </Panel>
             </Grid>
+
+            <!-- Controles en su propia fila: junto al título no cabían y «Detener» se salía de la tarjeta -->
+            <StackPanel Spacing="8" IsVisible="{Binding IsDeploymentRunning}">
+              <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                <Button Classes="btn-secondary" Content="Pausar" Command="{Binding PauseDeploymentCommand}"
+                        IsVisible="{Binding CanPauseDeployment}" HorizontalAlignment="Stretch" />
+                <Button Classes="btn-primary" Content="Continuar" Command="{Binding ResumeDeploymentCommand}"
+                        IsVisible="{Binding CanResumeDeployment}" HorizontalAlignment="Stretch" />
+                <Button Grid.Column="1" Classes="btn-danger" Content="Detener" Command="{Binding AbortDeploymentCommand}"
+                        IsVisible="{Binding CanAbortDeployment}" HorizontalAlignment="Stretch" />
+              </Grid>
+              <Button Classes="btn-secondary" Content="{DynamicResource Deployments_Minimize}"
+                      Command="{Binding MinimizeDeploymentCommand}" IsVisible="{Binding CanMinimizeDeployment}"
+                      HorizontalAlignment="Stretch" />
+            </StackPanel>
 
             <!-- Los textos vacíos se ocultan: un TextBlock sin texto ocupaba su alto más el espaciado y dejaba un hueco -->
             <TextBlock Classes="t-body" FontWeight="SemiBold" Text="{Binding DeploymentOutcomeTitle}" TextWrapping="Wrap"
@@ -288,16 +300,17 @@
                        IsVisible="{Binding ActiveDeploymentSummary, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
             <Button Classes="btn-secondary" Content="Reiniciar pase" Command="{Binding RestartDeploymentCommand}"
                     IsVisible="{Binding CanRestartDeployment}" HorizontalAlignment="Stretch" />
-            <StackPanel Spacing="8" IsVisible="{Binding HasDeploymentRecovery}">
-                      <TextBlock Classes="t-headline warning" Text="{DynamicResource Recovery_Pending}" />
-                      <TextBlock Classes="t-body-s" Text="{Binding DeploymentRecoveryMessage}" TextWrapping="Wrap" />
-                      <StackPanel Spacing="4" IsVisible="{Binding IsRecoveryChecking}">
-                        <TextBlock Classes="t-body-s" Text="{DynamicResource Recovery_Checking}" />
-                        <ProgressBar IsIndeterminate="True" Height="4" />
-                      </StackPanel>
-                    </StackPanel>
-                    <Button Classes="btn-secondary" Content="{DynamicResource Recovery_VerifyAgain}"
-                    IsVisible="{Binding HasDeploymentRecovery}" IsEnabled="{Binding !IsSnapshotBusy}" Command="{Binding VerifyDeploymentRecoveryCommand}" />
+            <!-- El aviso de recuperación es del pase anterior: no se muestra mientras corre otro -->
+            <StackPanel Spacing="8" IsVisible="{Binding ShowDeploymentRecovery}">
+              <TextBlock Classes="t-headline warning" Text="{DynamicResource Recovery_Pending}" />
+              <TextBlock Classes="t-body-s" Text="{Binding DeploymentRecoveryMessage}" TextWrapping="Wrap" />
+              <StackPanel Spacing="4" IsVisible="{Binding IsRecoveryChecking}">
+                <TextBlock Classes="t-body-s" Text="{DynamicResource Recovery_Checking}" />
+                <ProgressBar IsIndeterminate="True" Height="4" />
+              </StackPanel>
+              <Button Classes="btn-secondary" Content="{DynamicResource Recovery_VerifyAgain}" HorizontalAlignment="Stretch"
+                      IsEnabled="{Binding !IsSnapshotBusy}" Command="{Binding VerifyDeploymentRecoveryCommand}" />
+            </StackPanel>
             <Button Content="{DynamicResource Recovery_RestoreSnapshot}"
                     Command="{Binding RequestRestoreDeploymentSnapshotCommand}"
                     IsVisible="{Binding SuggestDeploymentRestore}" IsEnabled="{Binding CanRestoreDeploymentSnapshot}"
@@ -422,7 +435,7 @@
 
     <!-- ═══════════ BARRA FIJA: Prevuelo (secundario) · Desplegar (principal) ═══════════ -->
     <Panel Grid.Row="2" Classes="kb-hide">
-    <Border IsVisible="{Binding IsNewDeploymentView}" Background="{DynamicResource Brush.Surface.Bar}"
+    <Border IsVisible="{Binding ShowDeploymentActionBar}" Background="{DynamicResource Brush.Surface.Bar}"
             BorderBrush="{DynamicResource Brush.Border.Subtle}" BorderThickness="0,1,0,0" Padding="16,12">
       <StackPanel Spacing="10">
         <TextBlock Classes="t-label accent" Text="{Binding ExecutionSummaryLine}" TextTrimming="CharacterEllipsis"

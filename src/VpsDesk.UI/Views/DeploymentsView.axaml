@@ -452,7 +452,7 @@
                         </WrapPanel>
                       </StackPanel>
                     </Border>
-                    <StackPanel Spacing="8" IsVisible="{Binding HasDeploymentRecovery}">
+                    <StackPanel Spacing="8" IsVisible="{Binding ShowDeploymentRecovery}">
                       <TextBlock Classes="t-headline warning" Text="{DynamicResource Recovery_Pending}" />
                       <TextBlock Classes="t-body-s" Text="{Binding DeploymentRecoveryMessage}" TextWrapping="Wrap" />
                       <StackPanel Spacing="4" IsVisible="{Binding IsRecoveryChecking}">
@@ -461,7 +461,7 @@
                       </StackPanel>
                     </StackPanel>
                     <Button Classes="btn-secondary" Content="{DynamicResource Recovery_VerifyAgain}"
-                            IsVisible="{Binding HasDeploymentRecovery}" IsEnabled="{Binding !IsSnapshotBusy}" Command="{Binding VerifyDeploymentRecoveryCommand}" />
+                            IsVisible="{Binding ShowDeploymentRecovery}" IsEnabled="{Binding !IsSnapshotBusy}" Command="{Binding VerifyDeploymentRecoveryCommand}" />
                     <Button Content="{DynamicResource Recovery_RestoreSnapshot}"
                             Command="{Binding RequestRestoreDeploymentSnapshotCommand}"
                             IsVisible="{Binding SuggestDeploymentRestore}" IsEnabled="{Binding CanRestoreDeploymentSnapshot}"

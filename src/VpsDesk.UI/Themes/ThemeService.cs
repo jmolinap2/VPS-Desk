@@ -64,6 +64,9 @@ public static class ThemeService
         for (var i = 0; i < ansi.Count; i++) AnsiColors[i].Color = Color.Parse(ansi[i]);
 
         ApplyColors(application, theme, palette, accent, light);
+        SetOpacity("Canvas", settings.BackgroundOpacity);
+        SetOpacity("Surface.Card", settings.PanelOpacity);
+        application.Resources["Window.Opacity"] = Math.Clamp(settings.WindowOpacity, 40, 100) / 100d;
         ApplyButtons(application, palette, accent, style, light);
         ApplyShapes(application, theme, shape);
         ApplyDensity(application, settings);
@@ -289,6 +292,9 @@ public static class ThemeService
         var scale = settings.UiSize switch { "small" => 0.9, "large" => 1.12, _ => 1.0 };
         app.Resources["Ui.Scale"] = new ScaleTransform(scale, scale);
     }
+
+    private static void SetOpacity(string token, int percent)
+        => ((SolidColorBrush)Brush(token)).Opacity = Math.Clamp(percent, 40, 100) / 100d;
 
     private static void SetBrush(Avalonia.Application app, string token, Color color)
     {

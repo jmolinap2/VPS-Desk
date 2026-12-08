@@ -136,6 +136,24 @@ public partial class SettingsViewModel
         set => Change(_preferences with { PauseRefreshInBackground = value });
     }
 
+    public int WindowOpacity
+    {
+        get => _preferences.WindowOpacity;
+        set => Change(_preferences with { WindowOpacity = Math.Clamp(value, 40, 100) }, appearance: true);
+    }
+
+    public int PanelOpacity
+    {
+        get => _preferences.PanelOpacity;
+        set => Change(_preferences with { PanelOpacity = Math.Clamp(value, 40, 100) }, appearance: true);
+    }
+
+    public int BackgroundOpacity
+    {
+        get => _preferences.BackgroundOpacity;
+        set => Change(_preferences with { BackgroundOpacity = Math.Clamp(value, 40, 100) }, appearance: true);
+    }
+
     public bool StartupAnimation
     {
         get => _preferences.StartupAnimation;
@@ -166,7 +184,8 @@ public partial class SettingsViewModel
                      nameof(SelectedTheme), nameof(SelectedMode), nameof(SelectedAccent), nameof(SelectedButtonStyle),
                      nameof(SelectedShape), nameof(SelectedDensity), nameof(SelectedSize), nameof(SelectedRefresh),
                      nameof(SelectedMetered), nameof(PauseRefreshInBackground), nameof(ThemeHasLight),
-                     nameof(RefreshIntervalSeconds), nameof(RefreshHint), nameof(StartupAnimation)
+                     nameof(RefreshIntervalSeconds), nameof(RefreshHint), nameof(StartupAnimation),
+                     nameof(WindowOpacity), nameof(PanelOpacity), nameof(BackgroundOpacity)
                  })
         {
             OnPropertyChanged(name);

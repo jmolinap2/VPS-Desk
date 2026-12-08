@@ -668,5 +668,8 @@
   "Refresh_Hint_Live": "Una sola conexión SSH abierta mientras ves el Panel.",
   "Refresh_Hint_Poll": "Una conexión SSH nueva en cada lectura: {0} por hora.",
   "Refresh_Hint_Manual": "Solo se actualiza cuando tocas Actualizar.",
-  "Refresh_Live": "En vivo"
+  "Refresh_Live": "En vivo",
+  "Appearance_WindowOpacity": "Opacidad de la ventana",
+  "Appearance_PanelOpacity": "Opacidad de los paneles",
+  "Appearance_BackgroundOpacity": "Opacidad del fondo"
 }

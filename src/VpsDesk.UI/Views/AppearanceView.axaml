@@ -139,6 +139,18 @@
       </StackPanel>
 
       <StackPanel Spacing="8">
+        <TextBlock Classes="t-label" Text="{DynamicResource Appearance_WindowOpacity}" />
+        <Slider Minimum="40" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding WindowOpacity}" />
+        <TextBlock Text="{Binding WindowOpacity, StringFormat='{}{0}%'}" />
+        <TextBlock Classes="t-label" Text="{DynamicResource Appearance_PanelOpacity}" />
+        <Slider Minimum="40" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding PanelOpacity}" />
+        <TextBlock Text="{Binding PanelOpacity, StringFormat='{}{0}%'}" />
+        <TextBlock Classes="t-label" Text="{DynamicResource Appearance_BackgroundOpacity}" />
+        <Slider Minimum="40" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding BackgroundOpacity}" />
+        <TextBlock Text="{Binding BackgroundOpacity, StringFormat='{}{0}%'}" />
+      </StackPanel>
+
+      <StackPanel Spacing="8">
         <ToggleSwitch IsChecked="{Binding StartupAnimation}" Content="{DynamicResource Appearance_Startup}"
                       OnContent="{x:Null}" OffContent="{x:Null}" />
         <Button Classes="btn-secondary" HorizontalAlignment="Left" Content="{DynamicResource Appearance_StartupPreview}"

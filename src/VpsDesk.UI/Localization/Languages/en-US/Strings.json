@@ -668,5 +668,8 @@
   "Refresh_Hint_Live": "A single SSH connection stays open while the Dashboard is visible.",
   "Refresh_Hint_Poll": "A new SSH connection for each reading: {0} per hour.",
   "Refresh_Hint_Manual": "Updates only when you press Refresh.",
-  "Refresh_Live": "Live"
+  "Refresh_Live": "Live",
+  "Appearance_WindowOpacity": "Window opacity",
+  "Appearance_PanelOpacity": "Panel opacity",
+  "Appearance_BackgroundOpacity": "Background opacity"
 }

@@ -11,6 +11,90 @@
     clases; las antiguas se migran por fases (docs/UX_AUDIT.md §5).
   -->
 
+  <!-- ── Listas desplegables ──────────────────────────────────────────── -->
+  <!-- Ojo con la prioridad: lo que fija la plantilla del control gana a un estilo sin condición.
+       «:not(.plain)» le da al estilo base la prioridad de un estado para que sí se aplique. -->
+  <Style Selector="ComboBox:not(.plain) /template/ Border#Background">
+    <Setter Property="Background" Value="{DynamicResource Brush.Surface.Inset}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border.Strong}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Radius.M}" />
+  </Style>
+  <Style Selector="ComboBox:pointerover /template/ Border#Background">
+    <Setter Property="Background" Value="{DynamicResource Brush.Surface.Raised}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent.Text}" />
+  </Style>
+  <Style Selector="ComboBox:dropdownopen /template/ Border#Background">
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent.Text}" />
+    <Setter Property="BorderThickness" Value="2" />
+  </Style>
+  <Style Selector="ComboBox:not(.plain) /template/ Border#HighlightBackground">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent.Text}" />
+    <Setter Property="BorderThickness" Value="2" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Radius.M}" />
+  </Style>
+  <Style Selector="ComboBox:not(.plain) /template/ ContentControl#ContentPresenter">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
+  </Style>
+  <Style Selector="ComboBox:not(.plain) /template/ TextBlock#PlaceholderTextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Tertiary}" />
+  </Style>
+  <Style Selector="ComboBox:not(.plain) /template/ PathIcon#DropDownGlyph">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Accent.Text}" />
+    <Setter Property="RenderTransform" Value="rotate(0deg)" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.16" Easing="CubicEaseOut" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="ComboBox:dropdownopen /template/ PathIcon#DropDownGlyph">
+    <Setter Property="RenderTransform" Value="rotate(180deg)" />
+  </Style>
+  <Style Selector="ComboBox:disabled">
+    <Setter Property="Opacity" Value="0.55" />
+  </Style>
+  <Style Selector="ComboBox:not(.plain) /template/ Popup#PART_Popup">
+    <Setter Property="VerticalOffset" Value="4" />
+  </Style>
+  <Style Selector="ComboBox:not(.plain) /template/ Border#PopupBorder">
+    <Setter Property="Background" Value="{DynamicResource Brush.Surface.Raised}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Popup.Edge}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Radius.M}" />
+    <Setter Property="Padding" Value="4" />
+  </Style>
+  <Style Selector="ComboBoxItem">
+    <Setter Property="Padding" Value="10,8" />
+    <Setter Property="Margin" Value="0,1" />
+  </Style>
+  <Style Selector="ComboBoxItem:not(.plain) /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="3,0,0,0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Radius.S}" />
+  </Style>
+  <Style Selector="ComboBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Brush.Nav.Active}" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
+  </Style>
+  <Style Selector="ComboBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Brush.Option.Selected}" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Option.Selected.Text}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent.Text}" />
+  </Style>
+  <!-- En el teléfono, objetivos táctiles de 48. -->
+  <Style Selector=".mobile ComboBox">
+    <Setter Property="MinHeight" Value="48" />
+  </Style>
+  <Style Selector=".mobile ComboBoxItem">
+    <Setter Property="MinHeight" Value="48" />
+    <Setter Property="Padding" Value="12,12" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+
   <!-- ── Tipografía (§3.2) ─────────────────────────────────────────────── -->
   <Style Selector="TextBlock.t-display">
     <Setter Property="FontSize" Value="28" />

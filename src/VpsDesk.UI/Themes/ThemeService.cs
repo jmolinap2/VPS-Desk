@@ -88,6 +88,13 @@ public static class ThemeService
         app.Resources["Brush.Headline"] = cyber ? Brush("Accent.Text") : Brush("Text.Primary");
         app.Resources["Card.Cut"] = cyber ? 14d : 0d;
         app.Resources["Meter.Segments"] = theme.Id switch { "cyber" => 14, "linux" => 20, _ => 0 };
+
+        // Listas desplegables: Mac y Linux marcan la opción con relleno sólido (menú nativo y vídeo
+        // inverso de terminal); Cyberpunk la enmarca en neón.
+        var solid = theme.Id is "mac" or "linux";
+        app.Resources["Brush.Popup.Edge"] = cyber ? Gradient(0xFF, diagonal: true) : Brush("Border.Strong");
+        app.Resources["Brush.Option.Selected"] = Brush(solid ? "Accent" : "Accent.Subtle");
+        app.Resources["Brush.Option.Selected.Text"] = Brush(solid ? "Accent.OnAccent" : "Accent.Text");
     }
 
     private static LinearGradientBrush Gradient(byte alpha, bool diagonal) => new()

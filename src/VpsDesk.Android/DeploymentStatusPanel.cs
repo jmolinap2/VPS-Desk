@@ -21,7 +21,10 @@ internal sealed class DeploymentStatusPanel : LinearLayout
     private readonly TextView _elapsed;
     private readonly TextView _step;
     private readonly TextView _percent;
-    private readonly ProgressBar _progress;
+    // Linux y Cyberpunk usan la barra por segmentos; los demás temas, la del sistema.
+    private readonly ProgressBar? _progress;
+    private readonly SegmentBar? _segments;
+    private readonly View _bar;
     private readonly TextView _status;
     private readonly TextView _tail;
     private readonly Button _abort;
@@ -41,12 +44,12 @@ internal sealed class DeploymentStatusPanel : LinearLayout
         var header = new LinearLayout(context) { Orientation = global::Android.Widget.Orientation.Horizontal };
         var title = new TextView(context) { Text = "VPS Desk · Pase" };
         title.SetTextColor(BubbleTheme.Text);
-        title.SetTypeface(title.Typeface, TypefaceStyle.Bold);
+        title.Typeface = BubbleTheme.Bold;
         title.TextSize = 18;
         header.AddView(title, new LayoutParams(0, ViewGroup.LayoutParams.WrapContent, 1f));
         _elapsed = new TextView(context);
         _elapsed.SetTextColor(BubbleTheme.Muted);
-        _elapsed.SetTypeface(Typeface.Monospace, TypefaceStyle.Normal);
+        _elapsed.Typeface = BubbleTheme.Regular;
         _elapsed.TextSize = 14;
         header.AddView(_elapsed);
         AddView(header);
@@ -54,17 +57,24 @@ internal sealed class DeploymentStatusPanel : LinearLayout
         _step = new TextView(context);
         _step.SetTextColor(BubbleTheme.Text);
         _step.TextSize = 15;
+        _step.Typeface = BubbleTheme.Regular;
         _step.SetPadding(0, Dp(12), 0, Dp(8));
         AddView(_step);
 
         var progressRow = new LinearLayout(context) { Orientation = global::Android.Widget.Orientation.Horizontal };
         progressRow.SetGravity(GravityFlags.CenterVertical);
-        _progress = new ProgressBar(context, null, global::Android.Resource.Attribute.ProgressBarStyleHorizontal) { Max = 100 };
-        _progress.ProgressTintList = ColorStateList.ValueOf(BubbleTheme.Accent);
-        progressRow.AddView(_progress, new LayoutParams(0, Dp(10), 1f));
+        if (BubbleTheme.Segments > 0)
+            _bar = _segments = new SegmentBar(context, BubbleTheme.Segments, BubbleTheme.Accent, BubbleTheme.Track);
+        else
+        {
+            _progress = new ProgressBar(context, null, global::Android.Resource.Attribute.ProgressBarStyleHorizontal) { Max = 100 };
+            _progress.ProgressTintList = ColorStateList.ValueOf(BubbleTheme.Accent);
+            _bar = _progress;
+        }
+        progressRow.AddView(_bar, new LayoutParams(0, Dp(10), 1f));
         _percent = new TextView(context);
         _percent.SetTextColor(BubbleTheme.Text);
-        _percent.SetTypeface(Typeface.Monospace, TypefaceStyle.Bold);
+        _percent.Typeface = BubbleTheme.Bold;
         _percent.TextSize = 13;
         _percent.SetPadding(Dp(10), 0, 0, 0);
         progressRow.AddView(_percent);
@@ -73,6 +83,7 @@ internal sealed class DeploymentStatusPanel : LinearLayout
         _status = new TextView(context);
         _status.SetTextColor(BubbleTheme.Muted);
         _status.TextSize = 13;
+        _status.Typeface = BubbleTheme.Regular;
         _status.SetPadding(0, Dp(8), 0, 0);
         AddView(_status);
 
@@ -92,12 +103,14 @@ internal sealed class DeploymentStatusPanel : LinearLayout
         var buttons = new LinearLayout(context) { Orientation = global::Android.Widget.Orientation.Horizontal };
         _abort = new Button(context) { Text = "Abortar pase" };
         _abort.SetTextColor(Color.White);
-        _abort.SetBackgroundColor(Color.ParseColor("#B91C1C"));
+        _abort.Typeface = BubbleTheme.Bold;
+        SetAbortColor("#B91C1C");
         _abort.Click += (_, _) => OnAbortClicked();
         buttons.AddView(_abort, new LayoutParams(0, Dp(48), 1f) { RightMargin = Dp(4) });
         var open = new Button(context) { Text = "Abrir VPS Desk" };
         open.SetTextColor(BubbleTheme.OnAccentFill);
-        open.SetBackgroundColor(BubbleTheme.AccentFill);
+        open.Typeface = BubbleTheme.Bold;
+        open.Background = BubbleTheme.ButtonBackground(BubbleTheme.AccentFill, Resources!.DisplayMetrics!.Density);
         open.Click += (_, _) => openApp();
         buttons.AddView(open, new LayoutParams(0, Dp(48), 1f) { LeftMargin = Dp(4) });
         AddView(buttons, new LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent) { TopMargin = Dp(16) });
@@ -119,9 +132,14 @@ internal sealed class DeploymentStatusPanel : LinearLayout
         _status.Visibility = running && step.Length > 0 && message != step ? ViewStates.Visible : ViewStates.Gone;
         _status.Text = message;
 
-        _progress.Visibility = hasMessage ? ViewStates.Visible : ViewStates.Gone;
-        _progress.Indeterminate = running && percent <= 0;
-        if (!_progress.Indeterminate) _progress.Progress = finished ? 100 : percent;
+        _bar.Visibility = hasMessage ? ViewStates.Visible : ViewStates.Gone;
+        var indeterminate = running && percent <= 0;
+        _segments?.Set(finished ? 100 : percent, indeterminate);
+        if (_progress is not null)
+        {
+            _progress.Indeterminate = indeterminate;
+            if (!indeterminate) _progress.Progress = finished ? 100 : percent;
+        }
         _percent.Text = running && percent <= 0 ? string.Empty : $"{(finished ? 100 : percent)}%";
 
         var tail = DeploymentBubble.Tail;
@@ -153,7 +171,7 @@ internal sealed class DeploymentStatusPanel : LinearLayout
         {
             _confirming = true;
             _abort.Text = "¿Seguro? Toca otra vez";
-            _abort.SetBackgroundColor(Color.ParseColor("#92400E"));
+            SetAbortColor("#92400E");
             _handler.PostDelayed(_resetAbort, 4000);
             return;
         }
@@ -169,8 +187,11 @@ internal sealed class DeploymentStatusPanel : LinearLayout
         _confirming = false;
         if (!_abort.Enabled) return;
         _abort.Text = "Abortar pase";
-        _abort.SetBackgroundColor(Color.ParseColor("#B91C1C"));
+        SetAbortColor("#B91C1C");
     }
+
+    private void SetAbortColor(string hex)
+        => _abort.Background = BubbleTheme.ButtonBackground(Color.ParseColor(hex), Resources!.DisplayMetrics!.Density);
 
     private void StartTicking()
     {

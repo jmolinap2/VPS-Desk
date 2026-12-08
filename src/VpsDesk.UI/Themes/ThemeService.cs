@@ -26,6 +26,9 @@ public static class ThemeService
 
     public static AccentDefinition CurrentAccent { get; private set; } = ThemeCatalog.Accent(null, ThemeCatalog.Theme(null));
 
+    /// <summary>Forma de botón en uso: la del tema o la que eligió el usuario.</summary>
+    public static string ButtonShape { get; private set; } = ThemeCatalog.Theme(null).ButtonShape;
+
     /// <summary>Se avisa después de aplicar un tema, para lo que se dibuja desde código.</summary>
     public static event Action? Changed;
 
@@ -56,6 +59,7 @@ public static class ThemeService
         Current = theme;
         Palette = palette;
         CurrentAccent = accent;
+        ButtonShape = shape;
         var ansi = ThemeCatalog.Ansi(theme.Id);
         for (var i = 0; i < ansi.Count; i++) AnsiColors[i].Color = Color.Parse(ansi[i]);
 

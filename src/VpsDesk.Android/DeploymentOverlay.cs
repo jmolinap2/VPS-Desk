@@ -297,13 +297,18 @@ internal static class DeploymentOverlay
             var width = Math.Min(metrics.WidthPixels - Dp(24), Dp(360));
 
             var panel = new DeploymentStatusPanel(context, OpenApp);
-            var background = new GradientDrawable();
-            background.SetColor(BubbleTheme.Surface);
-            background.SetCornerRadius(Dp(BubbleTheme.CornerDp));
-            background.SetStroke(Dp(1), BubbleTheme.Edge);
-            panel.Background = background;
-            panel.ClipToOutline = true;
-            panel.Elevation = Dp(8);
+            if (BubbleTheme.Neon)
+                panel.Background = new CutDrawable(BubbleTheme.Surface, Dp(14), Dp(2), BubbleTheme.NeonColors);
+            else
+            {
+                var background = new GradientDrawable();
+                background.SetColor(BubbleTheme.Surface);
+                background.SetCornerRadius(Dp(BubbleTheme.CornerDp));
+                background.SetStroke(Dp(1), BubbleTheme.Edge);
+                panel.Background = background;
+                panel.ClipToOutline = true;
+                panel.Elevation = Dp(8);
+            }
             panel.Apply(DeploymentBubble.Message, DeploymentBubble.Finished);
             panel.Measure(View.MeasureSpec.MakeMeasureSpec(width, MeasureSpecMode.Exactly),
                 View.MeasureSpec.MakeMeasureSpec(0, MeasureSpecMode.Unspecified));

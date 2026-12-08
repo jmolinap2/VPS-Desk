@@ -2,14 +2,15 @@ using Android.Content;
 using Android.Graphics;
 using Android.OS;
 using Android.Views;
+using Path = Android.Graphics.Path;
 
 namespace VpsDesk.Android;
 
 internal enum BubbleState { Running, Success, Warning, Failure }
 
 /// <summary>
-/// Círculo de la burbuja flotante del pase: un anillo que gira mientras el pase corre y que queda fijo en verde,
-/// ámbar o rojo cuando termina. Se dibuja a mano para no depender de recursos ni de la interfaz de Avalonia.
+/// Burbuja flotante del pase: un anillo que gira mientras el pase corre y que queda fijo en verde, ámbar o rojo
+/// cuando termina. Es un círculo, salvo en Linux (cuadrado); en Cyberpunk el avance va en degradado. Se dibuja a mano para no depender de recursos ni de la interfaz de Avalonia.
 /// </summary>
 internal sealed class OverlayBubbleView : View
 {
@@ -19,6 +20,12 @@ internal sealed class OverlayBubbleView : View
     private readonly Paint _track = new(PaintFlags.AntiAlias);
     private float _percent;
     private readonly RectF _arc = new();
+    private readonly Path _outline = new();
+    private readonly Path _segment = new();
+    private readonly bool _square = BubbleTheme.SquareBubble;
+    private readonly bool _neon = BubbleTheme.Neon;
+    private SweepGradient? _sweep;
+    private int _sweepSize;
     private readonly Handler _handler = new(Looper.MainLooper!);
     private readonly Action _tick;
     private BubbleState _state = BubbleState.Running;
@@ -29,12 +36,12 @@ internal sealed class OverlayBubbleView : View
     {
         _fill.Color = BubbleTheme.Surface;
         _ring.SetStyle(Paint.Style.Stroke);
-        _ring.StrokeCap = Paint.Cap.Round;
+        _ring.StrokeCap = _square ? Paint.Cap.Butt : Paint.Cap.Round;
         _track.SetStyle(Paint.Style.Stroke);
         _track.Color = BubbleTheme.Track;
         _glyph.Color = BubbleTheme.Text;
         _glyph.TextAlign = Paint.Align.Center;
-        _glyph.SetTypeface(Typeface.DefaultBold);
+        _glyph.SetTypeface(BubbleTheme.Bold);
         _tick = Tick;
         ContentDescription = "Pase en curso de VPS Desk";
     }
@@ -96,7 +103,8 @@ internal sealed class OverlayBubbleView : View
         var stroke = size * 0.09f;
         var cx = Width / 2f;
         var cy = Height / 2f;
-        canvas.DrawCircle(cx, cy, size / 2f - 1f, _fill);
+        if (_square) canvas.DrawRect(cx - size / 2f + 1f, cy - size / 2f + 1f, cx + size / 2f - 1f, cy + size / 2f - 1f, _fill);
+        else canvas.DrawCircle(cx, cy, size / 2f - 1f, _fill);
 
         var inset = stroke / 2f + size * 0.05f;
         _arc.Set(cx - size / 2f + inset, cy - size / 2f + inset, cx + size / 2f - inset, cy + size / 2f - inset);
@@ -108,10 +116,14 @@ internal sealed class OverlayBubbleView : View
             BubbleState.Failure => BubbleTheme.Danger,
             _ => BubbleTheme.Accent
         };
-        if (_state == BubbleState.Running && _percent <= 0f) canvas.DrawArc(_arc, _angle, 110f, false, _ring);
+        var spinning = _state == BubbleState.Running && _percent <= 0f;
+        // El degradado es solo para el pase en marcha: el resultado se sigue leyendo por su color.
+        ApplyNeon(cx, cy, size, spinning ? _angle : -90f);
+        _track.StrokeWidth = stroke;
+        if (_square) DrawSquare(canvas, spinning);
+        else if (spinning) canvas.DrawArc(_arc, _angle, 110f, false, _ring);
         else if (_state == BubbleState.Running)
         {
-            _track.StrokeWidth = stroke;
             canvas.DrawOval(_arc, _track);
             canvas.DrawArc(_arc, -90f, _percent * 3.6f, false, _ring);
         }
@@ -126,5 +138,55 @@ internal sealed class OverlayBubbleView : View
             _ => "!"
         };
         canvas.DrawText(text, cx, cy - (_glyph.Descent() + _glyph.Ascent()) / 2f, _glyph);
+    }
+
+    private void ApplyNeon(float cx, float cy, int size, float startAngle)
+    {
+        if (!_neon || _state != BubbleState.Running)
+        {
+            _ring.SetShader(null);
+            return;
+        }
+
+        if (_sweep is null || _sweepSize != size)
+        {
+            var colors = BubbleTheme.NeonColors;
+            // El primer color se repite al final para que no se note la costura.
+            _sweep = new SweepGradient(cx, cy, [colors[0], colors[1], colors[2], colors[0]], null);
+            _sweepSize = size;
+        }
+
+        using var rotation = new Matrix();
+        rotation.SetRotate(startAngle, cx, cy);
+        _sweep.SetLocalMatrix(rotation);
+        _ring.SetShader(_sweep);
+    }
+
+    // El mismo anillo recorriendo el borde de un cuadrado, desde el centro del lado superior.
+    private void DrawSquare(Canvas canvas, bool spinning)
+    {
+        _outline.Reset();
+        _outline.MoveTo(_arc.CenterX(), _arc.Top);
+        _outline.LineTo(_arc.Right, _arc.Top);
+        _outline.LineTo(_arc.Right, _arc.Bottom);
+        _outline.LineTo(_arc.Left, _arc.Bottom);
+        _outline.LineTo(_arc.Left, _arc.Top);
+        _outline.Close();
+
+        if (_state != BubbleState.Running)
+        {
+            canvas.DrawPath(_outline, _ring);
+            return;
+        }
+
+        if (!spinning) canvas.DrawPath(_outline, _track);
+        using var measure = new PathMeasure(_outline, false);
+        var length = measure.Length;
+        var start = spinning ? _angle / 360f * length : 0f;
+        var end = start + (spinning ? 110f / 360f : _percent / 100f) * length;
+        _segment.Reset();
+        measure.GetSegment(start, System.Math.Min(end, length), _segment, true);
+        if (end > length) measure.GetSegment(0f, end - length, _segment, true);
+        canvas.DrawPath(_segment, _ring);
     }
 }

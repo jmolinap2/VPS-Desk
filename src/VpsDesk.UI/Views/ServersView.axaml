@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:VpsDesk.Desktop.ViewModels"
              xmlns:servers="using:VpsDesk.Domain.Servers"
+             xmlns:converters="using:VpsDesk.Desktop.Converters"
              x:Class="VpsDesk.Desktop.Views.ServersView"
              x:DataType="vm:MainWindowViewModel">
   <UserControl.Styles>
@@ -45,6 +46,15 @@
                 <StackPanel>
                   <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
                   <TextBlock Text="{Binding Host}" Foreground="#8290A3" FontSize="11" />
+                  <Border Classes="status success" HorizontalAlignment="Left" Margin="0,4,0,0">
+                    <Border.IsVisible>
+                      <MultiBinding Converter="{x:Static converters:ServerConverters.IsActiveServer}">
+                        <Binding Path="Id" />
+                        <Binding Path="$parent[UserControl].((vm:MainWindowViewModel)DataContext).ActiveServerId" />
+                      </MultiBinding>
+                    </Border.IsVisible>
+                    <TextBlock Text="{DynamicResource Servers_InUse}" />
+                  </Border>
                 </StackPanel>
               </Border>
             </DataTemplate>

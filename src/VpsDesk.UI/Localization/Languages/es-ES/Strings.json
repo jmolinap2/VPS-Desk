@@ -123,6 +123,7 @@
   "Servers_TestConnection": "Probar conexión",
   "Servers_SaveProfile": "Guardar perfil",
   "Servers_UseServer": "Usar este servidor",
+  "Servers_InUse": "En uso",
   "Dashboard_Memory": "Memoria",
   "Dashboard_Disk": "Disco",
   "Dashboard_RootFilesystem": "Sistema de archivos raíz",

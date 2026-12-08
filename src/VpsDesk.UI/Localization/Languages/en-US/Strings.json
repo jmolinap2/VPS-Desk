@@ -123,6 +123,7 @@
   "Servers_TestConnection": "Test connection",
   "Servers_SaveProfile": "Save profile",
   "Servers_UseServer": "Use this server",
+  "Servers_InUse": "In use",
   "Dashboard_Memory": "Memory",
   "Dashboard_Disk": "Disk",
   "Dashboard_RootFilesystem": "Root filesystem",

@@ -550,8 +550,13 @@ public partial class MainWindowViewModel : ObservableObject
         ServerEditorMessage = "Edit, test, save or activate this profile. Secrets are not persisted.";
     }
 
+    /// <summary>Perfil en uso: la lista de servidores lo marca con «En uso».</summary>
+    public Guid? ActiveServerId => _server?.Id;
+
     private void ApplyActiveServerHeader()
     {
+        OnPropertyChanged(nameof(ActiveServerId));
+
         if (_server == null)
         {
             SelectedServerName = LocalizationService.T("Common_NoServerSelected");

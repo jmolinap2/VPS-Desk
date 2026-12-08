@@ -483,13 +483,6 @@
                   <views:DeploymentJet HorizontalAlignment="Stretch" IsVisible="{Binding ShowProgressJet}" />
                   <TextBlock Text="{Binding DeploymentProgressText}" Foreground="{DynamicResource Brush.Text.Primary}" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap"
                              IsVisible="{Binding IsDeploymentRunning}" views:DeploymentAttention.IsRunning="{Binding IsDeploymentRunning}" />
-                  <ProgressBar IsVisible="{Binding IsDeploymentRunning}"
-                               Minimum="0"
-                               Maximum="100"
-                               Value="{Binding DeploymentProgressPercent}"
-                               Height="7"
-                               Foreground="{DynamicResource Brush.Accent}"
-                               Background="{DynamicResource Brush.Surface.Inset}" />
                   <TextBlock Text="{Binding DeploymentLastActivity}" Foreground="{DynamicResource Brush.Text.Secondary}" FontSize="11" IsVisible="{Binding HasExecutionActivity}" />
                   <WrapPanel IsVisible="{Binding HasExecutionActivity}">
                     <Button Content="{DynamicResource Report_Copy}" Tag="run" Click="OnReportCopyClick" IsVisible="{Binding CanShareRunReport}" Margin="0,0,8,4" />

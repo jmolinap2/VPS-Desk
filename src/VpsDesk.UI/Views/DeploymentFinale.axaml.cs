@@ -57,8 +57,7 @@ public partial class DeploymentFinale : UserControl
         _outcome = outcome;
         var jet = this.GetVisualParent()?.GetVisualDescendants().OfType<DeploymentJet>()
             .FirstOrDefault();
-        var progress = Math.Clamp(_model?.DeploymentProgressPercent ?? 0, 0, 100) / 100;
-        _origin = jet?.TranslatePoint(new Point(Math.Max(0, jet.Bounds.Width - 76) * progress + 38, 18), this)
+        _origin = jet?.TranslatePoint(jet.JetCenter, this)
             ?? new Point(Bounds.Width * .5, Bounds.Height * .65);
         _origin = new Point(Math.Clamp(_origin.X, 38, Math.Max(38, Bounds.Width - 38)),
             Math.Clamp(_origin.Y, 36, Math.Max(36, Bounds.Height - 36)));
@@ -86,13 +85,11 @@ public partial class DeploymentFinale : UserControl
         else if (_outcome == DeploymentFinaleOutcome.Failed)
         {
             var t = Math.Clamp(seconds / 2.1, 0, 1);
-            var rise = Math.Min(1, t / .3);
-            var fall = Math.Clamp((t - .3) / .7, 0, 1);
-            var y = _origin.Y - 65 * Math.Sin(rise * Math.PI / 2);
-            if (t > .3) y = Lerp(_origin.Y - 65, Bounds.Height - 28, fall * fall);
-            var x = Math.Clamp(_origin.X + 80 * t, 38, Math.Max(38, Bounds.Width - 38));
-            PlaceAircraft(x, y, t < .3 ? -25 * rise : Lerp(-25, 75, fall));
+            var (x, y, angle) = Dive(t);
+            PlaceAircraft(x, y, angle);
             Aircraft.Opacity = t < .98 ? 1 : 0;
+            Alarm.Opacity = (int)(seconds / .12) % 2 == 0 ? 1 : 0;
+            PuffSmoke(seconds);
             if (t >= 1)
             {
                 var burst = Math.Clamp((seconds - 2.1) / .8, 0, 1);
@@ -109,6 +106,36 @@ public partial class DeploymentFinale : UserControl
         }
     }
 
+    // Trayectoria de la caída (t de 0 a 1): un último tirón hacia arriba y en picado.
+    private (double X, double Y, double Angle) Dive(double t)
+    {
+        var rise = Math.Min(1, t / .3);
+        var fall = Math.Clamp((t - .3) / .7, 0, 1);
+        var y = t > .3
+            ? Lerp(_origin.Y - 65, Bounds.Height - 28, fall * fall)
+            : _origin.Y - 65 * Math.Sin(rise * Math.PI / 2);
+        var x = Math.Clamp(_origin.X + 80 * t, 38, Math.Max(38, Bounds.Width - 38));
+        return (x, y, t < .3 ? -25 * rise : Lerp(-25, 75, fall));
+    }
+
+    // Cada bocanada nace donde estaba el avión en su momento; luego crece, sube y se disipa.
+    private void PuffSmoke(double seconds)
+    {
+        for (var i = 0; i < Smoke.Children.Count; i++)
+        {
+            var puff = (Control)Smoke.Children[i];
+            var born = i * .175;
+            var age = seconds - born;
+            if (age < 0) continue;
+            var (x, y, _) = Dive(born / 2.1);
+            var size = 10 + 26 * age;
+            puff.Width = puff.Height = size;
+            Canvas.SetLeft(puff, x - 24 - size / 2);
+            Canvas.SetTop(puff, y - 14 * age - size / 2);
+            puff.Opacity = Math.Max(0, .65 * (1 - age / 1.2));
+        }
+    }
+
     private void PlaceAircraft(double x, double y, double angle)
     {
         Canvas.SetLeft(Aircraft, x - 38);
@@ -121,7 +148,8 @@ public partial class DeploymentFinale : UserControl
         _timer.Stop();
         _clock.Reset();
         _outcome = DeploymentFinaleOutcome.None;
-        Aircraft.Opacity = Clouds.Opacity = Blast.Opacity = BlastRing.Opacity = 0;
+        Aircraft.Opacity = Alarm.Opacity = Clouds.Opacity = Blast.Opacity = BlastRing.Opacity = 0;
+        foreach (var puff in Smoke.Children) puff.Opacity = 0;
     }
 
     private static double Lerp(double a, double b, double t) => a + (b - a) * t;

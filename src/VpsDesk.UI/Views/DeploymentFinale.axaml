@@ -5,9 +5,32 @@
   <Canvas x:Name="Scene" ClipToBounds="True" IsHitTestVisible="False">
     <Path x:Name="Clouds" Opacity="0" Fill="{DynamicResource Brush.Info.Subtle}"
           Data="M 0,45 C 25,18 57,28 75,38 C 91,5 132,5 150,35 C 172,13 208,20 216,44 C 249,19 282,30 300,45 L 300,0 L 0,0 Z" />
+    <!-- Humo de la caída: va detrás del avión. -->
+    <Canvas x:Name="Smoke">
+      <Canvas.Styles>
+        <Style Selector="Ellipse">
+          <Setter Property="Fill" Value="{DynamicResource Brush.Text.Tertiary}" />
+          <Setter Property="Opacity" Value="0" />
+        </Style>
+      </Canvas.Styles>
+      <Ellipse />
+      <Ellipse />
+      <Ellipse />
+      <Ellipse />
+      <Ellipse />
+      <Ellipse />
+      <Ellipse />
+      <Ellipse />
+      <Ellipse />
+      <Ellipse />
+      <Ellipse />
+      <Ellipse />
+    </Canvas>
     <Grid x:Name="Aircraft" Width="76" Height="36" RenderTransformOrigin="50%,50%" Opacity="0">
       <Path Data="M 4,15 L 25,15 M 9,21 L 26,21 M 16,26 L 29,26" Stroke="{DynamicResource Brush.Accent.Text}" StrokeThickness="2" />
       <Path Data="M 23,18 L 38,15 L 31,6 L 39,6 L 49,14 L 62,14 Q 69,14 72,18 Q 69,22 62,22 L 49,22 L 39,30 L 31,30 L 38,21 Z" Fill="{DynamicResource Brush.Accent.Text}" />
+      <!-- Parpadeo en rojo al fallar. -->
+      <Path x:Name="Alarm" Data="M 23,18 L 38,15 L 31,6 L 39,6 L 49,14 L 62,14 Q 69,14 72,18 Q 69,22 62,22 L 49,22 L 39,30 L 31,30 L 38,21 Z" Fill="{DynamicResource Brush.Danger}" Opacity="0" />
       <Path Data="M 52,15 L 61,15 Q 64,15 66,18 L 52,18 Z" Fill="{DynamicResource Brush.Surface.Inset}" />
     </Grid>
     <Ellipse x:Name="BlastRing" Width="10" Height="10" Stroke="{DynamicResource Brush.Warning}" StrokeThickness="4" Opacity="0" />

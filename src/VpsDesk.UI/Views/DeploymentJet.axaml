@@ -1,29 +1,42 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:vm="using:VpsDesk.Desktop.ViewModels" x:DataType="vm:DeploymentsViewModel"
              x:Class="VpsDesk.Desktop.Views.DeploymentJet"
-             Height="36" HorizontalAlignment="Stretch" ClipToBounds="True" IsHitTestVisible="False">
+             Height="44" HorizontalAlignment="Stretch" ClipToBounds="True" IsHitTestVisible="False">
   <UserControl.Styles>
-    <!-- Las estelas pulsan mientras corre el pase. Se anima Opacity (double) y NO RenderTransform:
-         en Android (Release/AOT) Avalonia lanza "No animator registered for the property
-         RenderTransform" al aplicar el estilo y la app se cierra al abrir. -->
-    <Style Selector="Grid.jet.running > Path.trail">
-      <Style.Animations>
-        <Animation Duration="0:0:0.9" IterationCount="Infinite" PlaybackDirection="Alternate">
-          <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0.15" /></KeyFrame>
-          <KeyFrame Cue="100%"><Setter Property="Opacity" Value="0.85" /></KeyFrame>
-        </Animation>
-      </Style.Animations>
-    </Style>
-    <Style Selector="Grid.jet.phase-start > Path.trail"><Setter Property="Stroke" Value="{DynamicResource Brush.Info}" /></Style>
-    <Style Selector="Grid.jet.phase-progress > Path.trail"><Setter Property="Stroke" Value="{DynamicResource Brush.Accent.Text}" /></Style>
-    <Style Selector="Grid.jet.phase-final > Path.trail"><Setter Property="Stroke" Value="{DynamicResource Brush.Success}" /></Style>
+    <!-- La estela cambia de color según el tramo del pase. El movimiento va en el código: en Android
+         (Release/AOT) animar RenderTransform por estilo cierra la app. -->
+    <Style Selector="Canvas.phase-start > Border.trail"><Setter Property="Background" Value="{DynamicResource Brush.Info}" /></Style>
+    <Style Selector="Canvas.phase-progress > Border.trail"><Setter Property="Background" Value="{DynamicResource Brush.Accent.Text}" /></Style>
+    <Style Selector="Canvas.phase-final > Border.trail"><Setter Property="Background" Value="{DynamicResource Brush.Success}" /></Style>
   </UserControl.Styles>
   <Canvas x:Name="FlightPath">
-  <Grid x:Name="Jet" Width="76" Height="36" Classes="jet" Classes.running="{Binding IsDeploymentRunning}">
-    <!-- Estelas y silueta vectorial: ligeras en escritorio y teléfono. -->
-    <Path Classes="trail" Data="M 4,15 L 25,15 M 9,21 L 26,21 M 16,26 L 29,26" StrokeThickness="2" Opacity="0.6" />
-    <Path Data="M 23,18 L 38,15 L 31,6 L 39,6 L 49,14 L 62,14 Q 69,14 72,18 Q 69,22 62,22 L 49,22 L 39,30 L 31,30 L 38,21 Z" Fill="{DynamicResource Brush.Accent.Text}" />
-    <Path Data="M 52,15 L 61,15 Q 64,15 66,18 L 52,18 Z" Fill="{DynamicResource Brush.Surface.Inset}" />
-  </Grid>
+    <!-- Pista completa y estela recorrida: juntas son la barra de progreso. -->
+    <Rectangle x:Name="Track" Canvas.Top="21" Height="2" Fill="{DynamicResource Brush.Border.Subtle}" />
+    <Border x:Name="Glow" Classes="trail" Canvas.Top="16" Height="12" CornerRadius="6" Opacity="0.28">
+      <Border.OpacityMask>
+        <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
+          <GradientStop Offset="0" Color="#00000000" />
+          <GradientStop Offset="1" Color="#FF000000" />
+        </LinearGradientBrush>
+      </Border.OpacityMask>
+    </Border>
+    <Border x:Name="Trail" Classes="trail" Canvas.Top="20" Height="4" CornerRadius="2">
+      <Border.OpacityMask>
+        <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
+          <GradientStop Offset="0" Color="#40000000" />
+          <GradientStop Offset="1" Color="#FF000000" />
+        </LinearGradientBrush>
+      </Border.OpacityMask>
+    </Border>
+    <!-- Silueta vectorial y llama: ligeras en escritorio y teléfono. -->
+    <Grid x:Name="Jet" Canvas.Top="4" Width="76" Height="36" RenderTransformOrigin="50%,50%">
+      <Canvas x:Name="Flame" Width="24" Height="12" Margin="0,12,0,0" HorizontalAlignment="Left" VerticalAlignment="Top"
+              RenderTransformOrigin="100%,50%">
+        <Path Data="M 24,2 Q 10,-1 0,6 Q 10,13 24,10 Z" Fill="{DynamicResource Brush.Warning}" />
+        <Path Data="M 24,4 Q 17,3 10,6 Q 17,9 24,8 Z" Fill="#FFF3C4" />
+      </Canvas>
+      <Path Data="M 23,18 L 38,15 L 31,6 L 39,6 L 49,14 L 62,14 Q 69,14 72,18 Q 69,22 62,22 L 49,22 L 39,30 L 31,30 L 38,21 Z" Fill="{DynamicResource Brush.Accent.Text}" />
+      <Path Data="M 52,15 L 61,15 Q 64,15 66,18 L 52,18 Z" Fill="{DynamicResource Brush.Surface.Inset}" />
+    </Grid>
   </Canvas>
 </UserControl>

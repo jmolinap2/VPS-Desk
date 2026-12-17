@@ -98,6 +98,9 @@ public sealed class ComposeDeploymentService(ISshCommandExecutor ssh) : ICompose
     private static readonly Regex UnresolvedToken = new("\\{\\{[^}]+\\}\\}", RegexOptions.Compiled);
     private static readonly Regex SafeVariableName = new("^[A-Z_][A-Z0-9_]*$", RegexOptions.Compiled);
 
+    private const int ImagePublishWaitSeconds = 30 * 60;
+    private const int ImagePublishPollSeconds = 30;
+
     public event Action<DeploymentProgressUpdate>? ProgressChanged;
 
     public async Task<ComposeDeploymentResult> ExecuteAsync(
@@ -158,11 +161,19 @@ public sealed class ComposeDeploymentService(ISshCommandExecutor ssh) : ICompose
                 .ToArray());
             if (images.Length > 0)
             {
+                // Un push dispara la compilación en CI y el pase suele lanzarse antes de que termine: si el registro
+                // dice que la imagen no existe, se espera y se reintenta. Otros errores (sesión, red) fallan al instante.
                 commands.Add((
                     "compose_pull",
                     "Descargar las imágenes de este commit",
-                    $"cd -- {repo} && docker compose -f {compose} pull{images} || {{ echo 'No se pudieron descargar las imágenes de este commit. Comprueba que la compilación en GitHub haya terminado y que el servidor tenga sesión en el registro (docker login).' >&2; exit 1; }}",
-                    TimeSpan.FromMinutes(20),
+                    $"cd -- {repo} && waited=0; while :; do out=$(docker compose -f {compose} pull{images} 2>&1); status=$?; printf '%s\\n' \"$out\"; "
+                    + "[ \"$status\" -eq 0 ] && break; "
+                    + $"if printf '%s' \"$out\" | grep -qiE 'not found|manifest unknown'; then "
+                    + $"if [ \"$waited\" -ge {ImagePublishWaitSeconds} ]; then echo 'Las imágenes de este commit no aparecieron tras {ImagePublishWaitSeconds / 60} min: la compilación en GitHub falló o no se inició. Revisa la pestaña Actions.' >&2; exit 1; fi; "
+                    + $"echo \"Las imágenes de este commit aún no están publicadas (la compilación en GitHub sigue en curso). Reintento en {ImagePublishPollSeconds} s; espera máxima {ImagePublishWaitSeconds / 60} min, llevo $waited s.\"; "
+                    + $"sleep {ImagePublishPollSeconds}; waited=$((waited + {ImagePublishPollSeconds})); "
+                    + "else echo 'No se pudieron descargar las imágenes de este commit. Comprueba que el servidor tenga sesión en el registro (docker login) y conexión.' >&2; exit 1; fi; done",
+                    TimeSpan.FromSeconds(ImagePublishWaitSeconds) + TimeSpan.FromMinutes(20),
                     true));
             }
         }

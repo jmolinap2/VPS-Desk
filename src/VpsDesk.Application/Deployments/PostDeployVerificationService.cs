@@ -48,13 +48,34 @@ public sealed class PostDeployVerificationService(ISshCommandExecutor ssh) : IPo
 {
     private static readonly Regex SafeServiceName = new("^[A-Za-z0-9][A-Za-z0-9_.-]*$", RegexOptions.Compiled);
 
+    private const string HealthcheckStartingText = "Docker healthcheck is still starting";
+    private static readonly TimeSpan HealthcheckStartWait = TimeSpan.FromMinutes(4);
+    private static readonly TimeSpan HealthcheckPollInterval = TimeSpan.FromSeconds(10);
+
     public async Task<PostDeployVerificationResult> VerifyAsync(
         PostDeployVerificationRequest request,
         string? secret,
         CancellationToken cancellationToken = default)
     {
         var checks = new List<PostDeployCheckResult>();
-        await VerifyContainersAsync(request, secret, checks, cancellationToken);
+
+        // Tras recrear contenedores, un healthcheck pasa un rato en "starting" (p. ej. un Worker que aún no completa su
+        // primer ciclo). Se espera a que resuelva en vez de informarlo como advertencia permanente.
+        var waitStartedAt = DateTimeOffset.UtcNow;
+        while (true)
+        {
+            var attempt = new List<PostDeployCheckResult>();
+            await VerifyContainersAsync(request, secret, attempt, cancellationToken);
+            var stillStarting = attempt.Any(c => c.Status == PostDeployCheckStatus.Warning
+                && c.Detail?.Contains(HealthcheckStartingText, StringComparison.Ordinal) == true);
+            if (!stillStarting || DateTimeOffset.UtcNow - waitStartedAt >= HealthcheckStartWait)
+            {
+                checks.AddRange(attempt);
+                break;
+            }
+
+            await Task.Delay(HealthcheckPollInterval, cancellationToken);
+        }
 
         foreach (var rawUrl in request.HttpHealthUrls)
         {
@@ -143,7 +164,7 @@ public sealed class PostDeployVerificationService(ISshCommandExecutor ssh) : IPo
                     : $"Running · health {health}.",
                 PostDeployCheckStatus.Warning => health.Equals("none", StringComparison.OrdinalIgnoreCase)
                     ? "Running · no Docker healthcheck or HTTP check configured."
-                    : "Running · Docker healthcheck is still starting.",
+                    : $"Running · {HealthcheckStartingText}.",
                 _ => $"State {state} · health {health}. Review the container logs."
             };
 

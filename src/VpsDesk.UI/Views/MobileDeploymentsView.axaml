@@ -322,8 +322,6 @@
               <views:DeploymentJet HorizontalAlignment="Stretch" IsVisible="{Binding ShowProgressJet}" />
               <TextBlock Classes="t-headline" Text="{Binding DeploymentProgressText}" TextWrapping="Wrap"
                          views:DeploymentAttention.IsRunning="{Binding IsDeploymentRunning}" />
-              <!-- actividad: se mueve siempre que el pase corre, aunque el paso actual tarde minutos -->
-              <ProgressBar IsIndeterminate="True" Height="3" />
               <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                 <TextBlock Classes="t-label" Text="{Binding DeploymentLastActivity}" TextWrapping="Wrap" VerticalAlignment="Center" />
                 <TextBlock Grid.Column="1" Classes="t-mono" FontFeatures="tnum" VerticalAlignment="Center"

@@ -1,7 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:vm="using:VpsDesk.Desktop.ViewModels" x:DataType="vm:DeploymentsViewModel"
              x:Class="VpsDesk.Desktop.Views.DeploymentJet"
-             Height="44" HorizontalAlignment="Stretch" ClipToBounds="True" IsHitTestVisible="False">
+             Height="54" HorizontalAlignment="Stretch" ClipToBounds="True" IsHitTestVisible="False">
   <UserControl.Styles>
     <!-- La estela cambia de color según el tramo del pase. El movimiento va en el código: en Android
          (Release/AOT) animar RenderTransform por estilo cierra la app. -->
@@ -11,8 +11,8 @@
   </UserControl.Styles>
   <Canvas x:Name="FlightPath">
     <!-- Pista completa y estela recorrida: juntas son la barra de progreso. -->
-    <Rectangle x:Name="Track" Canvas.Top="21" Height="2" Fill="{DynamicResource Brush.Border.Subtle}" />
-    <Border x:Name="Glow" Classes="trail" Canvas.Top="16" Height="12" CornerRadius="6" Opacity="0.28">
+    <Rectangle x:Name="Track" Canvas.Top="26" Height="2" Fill="{DynamicResource Brush.Text.Tertiary}" />
+    <Border x:Name="Glow" Classes="trail" Canvas.Top="21" Height="12" CornerRadius="6" Opacity="0.28">
       <Border.OpacityMask>
         <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
           <GradientStop Offset="0" Color="#00000000" />
@@ -20,7 +20,7 @@
         </LinearGradientBrush>
       </Border.OpacityMask>
     </Border>
-    <Border x:Name="Trail" Classes="trail" Canvas.Top="20" Height="4" CornerRadius="2">
+    <Border x:Name="Trail" Classes="trail" Canvas.Top="25" Height="4" CornerRadius="2">
       <Border.OpacityMask>
         <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
           <GradientStop Offset="0" Color="#40000000" />
@@ -29,7 +29,8 @@
       </Border.OpacityMask>
     </Border>
     <!-- Silueta vectorial y llama: ligeras en escritorio y teléfono. -->
-    <Grid x:Name="Jet" Canvas.Top="4" Width="76" Height="36" RenderTransformOrigin="50%,50%">
+    <Viewbox x:Name="Jet" Width="96" Height="45.47" RenderTransformOrigin="50%,50%">
+      <Grid Width="76" Height="36">
       <Canvas x:Name="Flame" Width="24" Height="12" Margin="0,12,0,0" HorizontalAlignment="Left" VerticalAlignment="Top"
               RenderTransformOrigin="100%,50%">
         <Path Data="M 24,2 Q 10,-1 0,6 Q 10,13 24,10 Z" Fill="{DynamicResource Brush.Warning}" />
@@ -37,6 +38,7 @@
       </Canvas>
       <Path Data="M 23,18 L 38,15 L 31,6 L 39,6 L 49,14 L 62,14 Q 69,14 72,18 Q 69,22 62,22 L 49,22 L 39,30 L 31,30 L 38,21 Z" Fill="{DynamicResource Brush.Accent.Text}" />
       <Path Data="M 52,15 L 61,15 Q 64,15 66,18 L 52,18 Z" Fill="{DynamicResource Brush.Surface.Inset}" />
-    </Grid>
+      </Grid>
+    </Viewbox>
   </Canvas>
 </UserControl>

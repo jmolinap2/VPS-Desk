@@ -4,5 +4,7 @@ public enum DeploymentFinaleOutcome
 {
     None,
     Success,
-    Failed
+    Failed,
+    /// <summary>La persona detuvo el pase: el avión frena y el piloto baja.</summary>
+    Cancelled
 }

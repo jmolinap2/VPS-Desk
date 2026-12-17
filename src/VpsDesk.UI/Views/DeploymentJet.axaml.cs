@@ -32,7 +32,7 @@ public partial class DeploymentJet : UserControl
     }
 
     /// <summary>Centro del jet donde se ve ahora, que puede ir por detrás del porcentaje real.</summary>
-    public Point JetCenter => new(Canvas.GetLeft(Jet) + 38, Canvas.GetTop(Jet) + 18);
+    public Point JetCenter => new(Canvas.GetLeft(Jet) + Jet.Width / 2, Canvas.GetTop(Jet) + Jet.Height / 2);
 
     private void AttachModel()
     {
@@ -92,17 +92,17 @@ public partial class DeploymentJet : UserControl
     {
         // Vaivén de dos ondas desfasadas para que no parezca un péndulo.
         var t = _timer.IsEnabled ? _clock.Elapsed.TotalSeconds : 0;
-        var left = Math.Max(0, Bounds.Width - 76) * _shownPercent / 100;
+        var left = Math.Max(0, Bounds.Width - Jet.Width) * _shownPercent / 100;
         Canvas.SetLeft(Jet, left);
         Track.Width = Math.Max(0, Bounds.Width);
         // La estela llega hasta debajo de la llama.
-        Trail.Width = Glow.Width = left + 16;
+        Trail.Width = Glow.Width = left + Jet.Width * .21;
 
         // La llama titila con ondas rápidas sin relación entre sí; se alarga cuando el jet acelera.
         var thrust = Math.Min(.5, Math.Abs(TargetPercent - _shownPercent) / 40);
         _flicker.ScaleX = .95 + thrust + .18 * Math.Sin(t * 31) + .1 * Math.Sin(t * 53);
         _flicker.ScaleY = 1 + .12 * Math.Sin(t * 43);
-        Canvas.SetTop(Jet, 4 + 2.6 * Math.Sin(t * 2.6) + 1.1 * Math.Sin(t * 5.3));
+        Canvas.SetTop(Jet, (Height - Jet.Height) / 2 + 2.6 * Math.Sin(t * 2.6) + 1.1 * Math.Sin(t * 5.3));
         _tilt.Angle = 4 * Math.Cos(t * 2.6);
 
         FlightPath.Classes.Set("phase-start", _shownPercent < 30);

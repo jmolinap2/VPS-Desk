@@ -16,6 +16,7 @@ public partial class DeploymentFinale : UserControl
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(16) };
     private readonly Stopwatch _clock = new();
     private readonly RotateTransform _rotation = new();
+    private readonly RotateTransform _armWave = new();
     private DeploymentsViewModel? _model;
     private DeploymentFinaleOutcome _outcome;
     private Point _origin;
@@ -24,6 +25,7 @@ public partial class DeploymentFinale : UserControl
     {
         InitializeComponent();
         Aircraft.RenderTransform = _rotation;
+        PilotArm.RenderTransform = _armWave;
         _timer.Tick += (_, _) => Animate();
         DataContextChanged += (_, _) => AttachModel();
         AttachedToVisualTree += (_, _) => AttachModel();
@@ -82,6 +84,10 @@ public partial class DeploymentFinale : UserControl
             Clouds.Opacity = Math.Min(.85, t * 2);
             if (t >= 1) Stop();
         }
+        else if (_outcome == DeploymentFinaleOutcome.Cancelled)
+        {
+            AnimateCancelled(seconds);
+        }
         else if (_outcome == DeploymentFinaleOutcome.Failed)
         {
             var t = Math.Clamp(seconds / 2.1, 0, 1);
@@ -104,6 +110,37 @@ public partial class DeploymentFinale : UserControl
                 if (burst >= 1) Stop();
             }
         }
+    }
+
+    // Cancelación: el avión frena sin dramatismo, se apaga en ámbar y el piloto baja de la cabina,
+    // salta delante del morro y saluda. Es una parada ordenada, no un accidente.
+    private void AnimateCancelled(double seconds)
+    {
+        const double brake = 1.1, jumpAt = 1.25, landAt = 2.05, fadeAt = 4.3, end = 4.9;
+        var b = Math.Clamp(seconds / brake, 0, 1);
+        var slow = 1 - (1 - b) * (1 - b);
+        var planeX = Math.Min(_origin.X + 16 * slow, Math.Max(38, Bounds.Width - 38));
+        PlaceAircraft(planeX, _origin.Y, 3 * Math.Sin(b * Math.PI) * (1 - b));
+        var fade = Math.Clamp((seconds - fadeAt) / (end - fadeAt), 0, 1);
+        Aircraft.Opacity = 1 - fade;
+        SpeedLines.Opacity = 1 - Math.Min(1, b * 1.6);
+        Halt.Opacity = .85 * slow;
+
+        // Si falta espacio delante del morro, el piloto baja por detrás del avión.
+        var cockpit = new Point(planeX - 38 + 58, _origin.Y - 18 + 12);
+        var landingX = planeX + 68 <= Bounds.Width ? planeX + 62 : Math.Max(12, planeX - 45);
+        var ground = new Point(landingX, _origin.Y + 8);
+        var u = Math.Clamp((seconds - jumpAt) / (landAt - jumpAt), 0, 1);
+        var px = Lerp(cockpit.X, ground.X, u);
+        var jumpHeight = Math.Clamp(cockpit.Y - Pilot.Height - 2, 0, 26);
+        var py = Lerp(cockpit.Y, ground.Y, u) - jumpHeight * 4 * u * (1 - u);
+        // Aterriza con un pequeño rebote de las piernas.
+        if (seconds > landAt) py -= 2.5 * Math.Max(0, Math.Sin((seconds - landAt) * 16)) * Math.Exp(-(seconds - landAt) * 5);
+        Canvas.SetLeft(Pilot, px - 6);
+        Canvas.SetTop(Pilot, py - 22);
+        Pilot.Opacity = Math.Clamp((seconds - jumpAt) / .15, 0, 1) * (1 - fade);
+        _armWave.Angle = seconds > landAt ? 150 + 22 * Math.Sin((seconds - landAt) * 11) : 20;
+        if (seconds >= end) Stop();
     }
 
     // Trayectoria de la caída (t de 0 a 1): un último tirón hacia arriba y en picado.
@@ -148,7 +185,8 @@ public partial class DeploymentFinale : UserControl
         _timer.Stop();
         _clock.Reset();
         _outcome = DeploymentFinaleOutcome.None;
-        Aircraft.Opacity = Alarm.Opacity = Clouds.Opacity = Blast.Opacity = BlastRing.Opacity = 0;
+        Aircraft.Opacity = Alarm.Opacity = Halt.Opacity = Clouds.Opacity = Blast.Opacity = BlastRing.Opacity = Pilot.Opacity = 0;
+        SpeedLines.Opacity = 1;
         foreach (var puff in Smoke.Children) puff.Opacity = 0;
     }
 

@@ -735,6 +735,7 @@ public partial class DeploymentsViewModel
         catch (OperationCanceledException) when (IsDeploymentCancellationRequested(deploymentCancellation))
         {
             if (_serverAccessor()?.Id != server.Id) return;
+            DeploymentFinale = DeploymentFinaleOutcome.Cancelled;
             StatusMessage = "Se solicitó cancelar el pase. El estado remoto requiere revisión.";
             DeploymentOutcomeTitle = "Cancelación solicitada";
             DeploymentNextAction = "Revisa los servicios y la salida antes de reiniciar. Puedes repetir el pase aunque Git no tenga cambios.";

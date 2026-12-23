@@ -65,6 +65,11 @@ public static class DeploymentReport
                 var marker = step.Succeeded ? "OK " : step.IsBlocking ? "ERR" : "WARN";
                 text.AppendLine($"[{marker}] {step.Label} · exit {step.ExitCode} · {step.Duration.TotalSeconds:F1}s");
             }
+            var slowest = data.Steps.OrderByDescending(step => step.Duration).Take(3).ToArray();
+            text.AppendLine();
+            text.AppendLine("## Pasos de mayor duración");
+            foreach (var step in slowest)
+                text.AppendLine($"- {step.Label} · {step.Duration.TotalSeconds:F1} s");
         }
 
         if (!string.IsNullOrWhiteSpace(data.Details))

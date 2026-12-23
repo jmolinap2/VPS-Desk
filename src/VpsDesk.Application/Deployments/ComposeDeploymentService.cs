@@ -152,6 +152,10 @@ public sealed class ComposeDeploymentService(ISshCommandExecutor ssh) : ICompose
             ("verify_revision", "Verificar revisión validada", revisionGuard + "echo 'Revisión del prevuelo confirmada.'", TimeSpan.FromSeconds(30), true)
         };
 
+        if (request.DeployApplication)
+            commands.Add(("resources_before", "Recursos antes del pase",
+                BuildResourceSnapshot(repo, compose), TimeSpan.FromSeconds(45), false));
+
         if (request.DownloadsPrebuiltImages)
         {
             // Si la imagen del commit no existe, este paso falla y el pase se detiene sin tocar los contenedores.
@@ -244,6 +248,10 @@ public sealed class ComposeDeploymentService(ISshCommandExecutor ssh) : ICompose
             $"cd -- {repo} && docker compose -f {compose} ps{serviceArguments}",
             TimeSpan.FromSeconds(45),
             false));
+
+        if (request.DeployApplication)
+            commands.Add(("resources_after", "Recursos después del pase",
+                BuildResourceSnapshot(repo, compose), TimeSpan.FromSeconds(45), false));
 
         if (request.DeployApplication && request.CleanBuildCache)
         {
@@ -450,10 +458,20 @@ public sealed class ComposeDeploymentService(ISshCommandExecutor ssh) : ICompose
 
     private static readonly HashSet<string> IdempotentStepCodes = new(StringComparer.Ordinal)
     {
-        "verify_revision", "compose_ps"
+        "verify_revision", "compose_ps", "resources_before", "resources_after"
     };
 
     private const int MaxIdempotentStepRetries = 2;
+
+    private static string BuildResourceSnapshot(string repo, string compose)
+        => $"cd -- {repo} || exit 1\n"
+           + "echo '[recursos] fecha UTC'; date -u +%Y-%m-%dT%H:%M:%SZ\n"
+           + "echo '[recursos] carga'; cat /proc/loadavg\n"
+           + "echo '[recursos] memoria y swap en kB'; grep -E '^(MemTotal|MemAvailable|SwapTotal|SwapFree):' /proc/meminfo\n"
+           + "echo '[recursos] disco raíz'; df -Pk /\n"
+           + $"echo '[recursos] contenedores del proyecto'; ids=$(docker compose -f {compose} ps -q); "
+           + "if [ -n \"$ids\" ]; then docker stats --no-stream --format '{{.Name}} CPU={{.CPUPerc}} RAM={{.MemUsage}} NET={{.NetIO}} DISK={{.BlockIO}}' $ids; "
+           + "else echo 'No hay contenedores activos para este proyecto.'; fi";
 
     private static string TailForDataSaver(string output)
     {

@@ -56,6 +56,7 @@ public sealed class AnsiTerminalBuffer
     private int _row;
     private int _column;
     private int _maxLines = 5000;
+    private long _removed;
 
     public int MaxLines
     {
@@ -69,10 +70,17 @@ public sealed class AnsiTerminalBuffer
 
     public int LineCount => _lines.Count;
 
+    /// <summary>
+    /// Marca estable de la línea donde está el cursor. Sigue siendo válida aunque se recorten
+    /// líneas antiguas o se limpie la salida; sirve para recortar luego «lo que salió desde aquí».
+    /// </summary>
+    public long CurrentLineMark => _removed + _row;
+
     public bool IsEmpty => _lines.Count == 1 && _lines[0].Chars.Count == 0;
 
     public void Clear()
     {
+        _removed += _lines.Count;
         _lines.Clear();
         _lines.Add(new Line());
         _row = 0;
@@ -163,6 +171,20 @@ public sealed class AnsiTerminalBuffer
         return builder.ToString();
     }
 
+    /// <summary>Texto desde la línea marcada por <see cref="CurrentLineMark"/> hasta el final (si la marca ya se recortó, desde la primera línea que queda).</summary>
+    public string ToPlainTextFrom(long mark)
+    {
+        var start = (int)Math.Clamp(mark - _removed, 0, _lines.Count);
+        var builder = new StringBuilder();
+        for (var i = start; i < _lines.Count; i++)
+        {
+            if (i > start) builder.Append('\n');
+            builder.Append(System.Runtime.InteropServices.CollectionsMarshal.AsSpan(_lines[i].Chars));
+        }
+
+        return builder.ToString();
+    }
+
     private void Put(char c)
     {
         if (_column >= MaxColumns) return;
@@ -201,6 +223,7 @@ public sealed class AnsiTerminalBuffer
         var excess = _lines.Count - _maxLines;
         if (excess <= 0) return;
         _lines.RemoveRange(0, excess);
+        _removed += excess;
         _row = Math.Max(0, _row - excess);
     }
 

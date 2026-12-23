@@ -30,17 +30,25 @@ internal static class DeploymentReportActions
     }
 
     /// <summary>Copia un informe al portapapeles y avisa con un aviso breve; la usan también otros informes de texto.</summary>
-    public static async Task CopyTextAsync(Control owner, string text)
+    public static async Task<bool> CopyTextAsync(Control owner, string text, string? successMessage = null)
     {
-        if (TopLevel.GetTopLevel(owner)?.Clipboard is not { } clipboard) return;
+        if (TopLevel.GetTopLevel(owner)?.Clipboard is not { } clipboard)
+        {
+            // Antes salía sin decir nada y parecía que el botón no hacía nada.
+            Toast.Error(LocalizationService.T("Clipboard_Unavailable"), LocalizationService.T("Report_Copy"));
+            return false;
+        }
+
         try
         {
             await clipboard.SetTextAsync(text);
-            Toast.Success(LocalizationService.T("Report_Copied"));
+            Toast.Success(successMessage ?? LocalizationService.T("Report_Copied"));
+            return true;
         }
         catch (Exception ex)
         {
             Toast.Error(ex, LocalizationService.T("Report_Copy"));
+            return false;
         }
     }
 

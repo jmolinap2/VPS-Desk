@@ -17,8 +17,11 @@ public partial class TerminalViewModel : ObservableObject, IAsyncDisposable
     private readonly List<string> _history = [];
     private int _historyIndex;
     private string? _pendingMultilineCommand;
+    private long _lastCommandMark = -1;
+    private bool _statusIsError;
 
     [ObservableProperty] private bool _hasOutput;
+    [ObservableProperty] private bool _hasLastCommand;
     [ObservableProperty] private string _commandText = string.Empty;
     [ObservableProperty] private string _statusMessage = "Terminal desconectado.";
     [ObservableProperty] private bool _isConnected;
@@ -51,7 +54,20 @@ public partial class TerminalViewModel : ObservableObject, IAsyncDisposable
         _secretAccessor = secretAccessor;
     }
 
-    partial void OnCommandTextChanged(string value) => SendCommand.NotifyCanExecuteChanged();
+    partial void OnCommandTextChanged(string value)
+    {
+        SendCommand.NotifyCanExecuteChanged();
+        // Un aviso de error viejo no debe quedarse pegado mientras se escribe otra cosa.
+        if (_statusIsError)
+        {
+            _statusIsError = false;
+            StatusMessage = IsConnected ? "Terminal conectada." : "Terminal desconectada.";
+        }
+    }
+
+    /// <summary>Salida del último comando enviado, con su línea de comando; vacío si no hay.</summary>
+    public string GetLastCommandOutput()
+        => _lastCommandMark < 0 ? string.Empty : Output.ToPlainTextFrom(_lastCommandMark).TrimEnd();
     partial void OnIsConnectedChanged(bool value) => SendCommand.NotifyCanExecuteChanged();
     partial void OnIsBusyChanged(bool value) => SendCommand.NotifyCanExecuteChanged();
 
@@ -178,13 +194,17 @@ public partial class TerminalViewModel : ObservableObject, IAsyncDisposable
         {
             var friendly = UserFacingErrors.Describe(ex);
             StatusMessage = $"No se pudo enviar Ctrl+C: {friendly}";
+            _statusIsError = true;
             Toast.Error(friendly, "No se pudo enviar Ctrl+C");
+            // Si la sesión ya no existe, que el estado lo diga en vez de seguir mostrando «Conectado».
+            if (!_session.IsConnected) IsConnected = false;
         }
     }
 
     [RelayCommand]
     private void ClearTerminal()
     {
+        HasLastCommand = false;
         Output.Clear();
         NotifyOutput();
         StatusMessage = IsConnected ? "Salida local limpiada; la sesión SSH sigue conectada." : "Salida local limpiada.";
@@ -200,6 +220,7 @@ public partial class TerminalViewModel : ObservableObject, IAsyncDisposable
     public async Task ResetForServerChangeAsync()
     {
         await DisconnectCoreAsync(clearStatus: false);
+        HasLastCommand = false;
         Output.Clear();
         NotifyOutput();
         CommandText = string.Empty;
@@ -223,14 +244,18 @@ public partial class TerminalViewModel : ObservableObject, IAsyncDisposable
             }
             _historyIndex = _history.Count;
 
+            _lastCommandMark = Output.CurrentLineMark;
             await _session.WriteAsync(command.EndsWith('\n') ? command : command + "\n");
+            HasLastCommand = true;
             CommandText = string.Empty;
+            _statusIsError = false;
             StatusMessage = "Comando enviado.";
         }
         catch (Exception ex)
         {
             var friendly = UserFacingErrors.Describe(ex);
             StatusMessage = $"Error al enviar a la terminal: {friendly}";
+            _statusIsError = true;
             Toast.Error(friendly, "Error al enviar a la terminal");
             IsConnected = _session.IsConnected;
         }

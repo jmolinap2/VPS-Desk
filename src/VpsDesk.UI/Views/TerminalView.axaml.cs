@@ -15,12 +15,11 @@ public partial class TerminalView : UserControl
     }
 
     // Copia todo el historial de la sesión, también lo que ya no se dibuja.
-    private async void OnCopyClick(object? sender, RoutedEventArgs e)
-    {
-        if (DataContext is not TerminalViewModel vm || TopLevel.GetTopLevel(this)?.Clipboard is not { } clipboard) return;
-        await clipboard.SetTextAsync(vm.Output.ToPlainText());
-        vm.StatusMessage = LocalizationService.T("Terminal_Copied");
-    }
+    private async void OnCopyClick(object? sender, RoutedEventArgs e) => await TerminalActions.CopyAllAsync(this);
+
+    private async void OnCopyLastClick(object? sender, RoutedEventArgs e) => await TerminalActions.CopyLastAsync(this);
+
+    private async void OnSaveClick(object? sender, RoutedEventArgs e) => await TerminalActions.SaveAsync(this);
 
     private async void CommandInput_OnKeyDown(object? sender, KeyEventArgs e)
     {

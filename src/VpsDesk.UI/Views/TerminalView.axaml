@@ -34,7 +34,9 @@
           <Button Classes="btn-secondary" Content="{DynamicResource Ui_Disconnect}" Command="{Binding DisconnectCommand}" IsEnabled="{Binding IsConnected}" Margin="0,0,8,8" />
           <Button Classes="btn-secondary" Content="Ctrl+C" Command="{Binding SendInterruptCommand}" IsEnabled="{Binding IsConnected}" Margin="0,0,8,8" />
           <Button Classes="btn-secondary" Content="{DynamicResource Logs_Clear}" Command="{Binding ClearTerminalCommand}" Margin="0,0,8,8" />
-          <Button Classes="btn-secondary" Content="{DynamicResource Terminal_Copy}" IsEnabled="{Binding HasOutput}" Click="OnCopyClick" Margin="0,0,0,8" />
+          <Button Classes="btn-secondary" Content="{DynamicResource Terminal_Copy}" IsEnabled="{Binding HasOutput}" Click="OnCopyClick" Margin="0,0,8,8" />
+          <Button Classes="btn-secondary" Content="{DynamicResource Terminal_CopyLast}" IsEnabled="{Binding HasLastCommand}" Click="OnCopyLastClick" Margin="0,0,8,8" />
+          <Button Classes="btn-secondary" Content="{DynamicResource Terminal_Save}" IsEnabled="{Binding HasOutput}" Click="OnSaveClick" Margin="0,0,0,8" />
         </WrapPanel>
       </StackPanel>
     </Border>

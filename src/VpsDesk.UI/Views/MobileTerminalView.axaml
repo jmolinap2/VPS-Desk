@@ -34,6 +34,12 @@
           <Button Grid.Column="1" Classes="btn-secondary" Content="Ctrl+C" Command="{Binding SendInterruptCommand}" IsEnabled="{Binding IsConnected}" />
           <Button Grid.Column="2" Classes="btn-secondary" Content="{DynamicResource Logs_Clear}" Command="{Binding ClearTerminalCommand}" />
         </Grid>
+
+        <!-- sacar la salida del teléfono: lo último que respondió o todo, o guardarlo como archivo -->
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="8" IsVisible="{Binding HasOutput}">
+          <Button Classes="btn-secondary" Content="{DynamicResource Terminal_CopyLast}" Click="OnCopyLastClick" IsEnabled="{Binding HasLastCommand}" HorizontalAlignment="Stretch" />
+          <Button Grid.Column="1" Classes="btn-secondary" Content="{DynamicResource Terminal_Save}" Click="OnSaveClick" HorizontalAlignment="Stretch" />
+        </Grid>
       </StackPanel>
     </Border>
 

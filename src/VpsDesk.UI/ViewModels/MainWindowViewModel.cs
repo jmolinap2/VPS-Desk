@@ -453,6 +453,7 @@ public partial class MainWindowViewModel : ObservableObject
 
     private void ApplyMetrics(ServerMetrics metrics)
     {
+        _latestResourceMetrics = metrics;
         CpuUsage = Math.Clamp(metrics.CpuUsagePercent, 0, 100);
         MemoryUsage = Math.Clamp(metrics.MemoryUsagePercent, 0, 100);
         DiskUsage = Math.Clamp(metrics.DiskUsagePercent, 0, 100);

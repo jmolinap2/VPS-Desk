@@ -37,7 +37,9 @@
       </Button>
 
       <!-- métricas 2×2: nada truncado, cada tarjeta respira -->
-      <Grid ColumnDefinitions="*,*" RowDefinitions="*,*" ColumnSpacing="12" RowSpacing="12">
+      <Button Content="{DynamicResource Dashboard_ChangeView}" Click="OnChangeResourcesClick" HorizontalAlignment="Left" />
+      <views:ResourceSummaryView x:Name="ResourceBars" IsVisible="False" />
+      <Grid x:Name="ResourceCards" ColumnDefinitions="*,*" RowDefinitions="*,*" ColumnSpacing="12" RowSpacing="12">
         <Border Classes="surface" Padding="16">
           <StackPanel Spacing="2">
             <Grid ColumnDefinitions="*,Auto">

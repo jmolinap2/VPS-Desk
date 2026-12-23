@@ -21,7 +21,9 @@
               HorizontalAlignment="Left" Classes="primary-inline" FontWeight="SemiBold"
               Padding="20,11" CornerRadius="{DynamicResource Radius.M}" BorderThickness="0" />
 
-      <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="14">
+      <Button Content="{DynamicResource Dashboard_ChangeView}" Click="OnChangeResourcesClick" HorizontalAlignment="Left" />
+      <views:ResourceSummaryView x:Name="ResourceBars" IsVisible="False" />
+      <Grid x:Name="ResourceCards" ColumnDefinitions="*,*,*,*" ColumnSpacing="14">
         <Border Classes="surface" ClipToBounds="True" MinHeight="186">
           <StackPanel Spacing="8">
             <Grid ColumnDefinitions="*,Auto">

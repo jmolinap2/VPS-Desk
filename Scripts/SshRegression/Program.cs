@@ -17,22 +17,23 @@ static void Check(bool passed, string label)
     Console.WriteLine("PASS " + label);
 }
 
-var ssh = new FakeSsh((command, count) => command.Contains(" ps") && count == 1 ? Lost() : Ok());
+static bool IsStatus(string command) => command.Contains(" ps") && !command.Contains("docker stats");
+var ssh = new FakeSsh((command, count) => IsStatus(command) && count == 1 ? Lost() : Ok());
 var progress = new List<DeploymentProgressUpdate>();
 var service = new ComposeDeploymentService(ssh);
 service.ProgressChanged += progress.Add;
 var result = await service.ExecuteAsync(request, null);
-Check(result.Succeeded && ssh.Count(" ps") == 2 && ssh.Count(" up ") == 1, "Reconnect status without replaying deployment");
+Check(result.Succeeded && ssh.CountStatus() == 2 && ssh.Count(" up ") == 1, "Reconnect status without replaying deployment");
 Check(progress.Any(p => p.Output?.Contains("Reintentando") == true), "Publish reconnection progress");
 
-ssh = new FakeSsh((command, _) => command.Contains(" ps") ? Lost() : Ok());
+ssh = new FakeSsh((command, _) => IsStatus(command) ? Lost() : Ok());
 result = await new ComposeDeploymentService(ssh).ExecuteAsync(request, null);
-Check(result.Succeeded && result.HasWarnings && ssh.Count(" ps") == 3, "Bound retries and preserve completed deployment with warning");
+Check(result.Succeeded && result.HasWarnings && ssh.CountStatus() == 3, "Bound retries and preserve completed deployment with warning");
 
-ssh = new FakeSsh((command, _) => command.Contains(" ps")
+ssh = new FakeSsh((command, _) => IsStatus(command)
     ? new(-1, "", "Authentication rejected", TimeSpan.Zero, false, false) : Ok());
 result = await new ComposeDeploymentService(ssh).ExecuteAsync(request, null);
-Check(ssh.Count(" ps") == 1, "Do not retry authentication or logical errors");
+Check(ssh.CountStatus() == 1, "Do not retry authentication or logical errors");
 
 ssh = new FakeSsh((command, _) => command.Contains(" up ") ? Lost() : Ok());
 result = await new ComposeDeploymentService(ssh).ExecuteAsync(request, null);
@@ -117,6 +118,7 @@ sealed class FakeSsh(Func<string, int, SshCommandResult> respond) : ISshCommandE
 {
     private readonly List<string> commands = [];
     public int Count(string text) => commands.Count(c => c.Contains(text));
+    public int CountStatus() => commands.Count(c => c.Contains(" ps") && !c.Contains("docker stats"));
     public Task<SshCommandResult> ExecuteAsync(SshCommandRequest request, string? secret, CancellationToken cancellationToken = default)
     {
         commands.Add(request.Command);

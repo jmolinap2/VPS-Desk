@@ -1,0 +1,23 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:VpsDesk.Desktop.ViewModels"
+             x:Class="VpsDesk.Desktop.Views.ResourceSummaryView"
+             x:DataType="vm:MainWindowViewModel">
+  <Border Classes="surface" Padding="16">
+    <StackPanel Spacing="10">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+        <TextBlock Text="{DynamicResource Dashboard_ResourceBars}" FontWeight="SemiBold" VerticalAlignment="Center" />
+        <Button Grid.Column="1" Content="{DynamicResource Dashboard_CopyResources}" Click="OnCopyClick" />
+      </Grid>
+      <Grid ColumnDefinitions="*,Auto"><TextBlock Text="CPU" /><TextBlock Grid.Column="1" Text="{Binding CpuUsage, StringFormat={}{0:F1}%}" /></Grid>
+      <ProgressBar Minimum="0" Maximum="100" Value="{Binding CpuUsage}" />
+      <Grid ColumnDefinitions="*,Auto"><TextBlock Text="{DynamicResource Dashboard_Memory}" /><TextBlock Grid.Column="1" Text="{Binding MemoryUsage, StringFormat={}{0:F1}%}" /></Grid>
+      <ProgressBar Minimum="0" Maximum="100" Value="{Binding MemoryUsage}" />
+      <TextBlock Text="{Binding MemorySummary}" Foreground="{DynamicResource Brush.Text.Tertiary}" />
+      <Grid ColumnDefinitions="*,Auto"><TextBlock Text="{DynamicResource Dashboard_Disk}" /><TextBlock Grid.Column="1" Text="{Binding DiskUsage, StringFormat={}{0:F1}%}" /></Grid>
+      <ProgressBar Minimum="0" Maximum="100" Value="{Binding DiskUsage}" />
+      <TextBlock Text="{Binding NetworkSummary}" Foreground="{DynamicResource Brush.Text.Tertiary}" />
+      <TextBlock Text="{Binding LastChecked}" Foreground="{DynamicResource Brush.Text.Tertiary}" />
+    </StackPanel>
+  </Border>
+</UserControl>

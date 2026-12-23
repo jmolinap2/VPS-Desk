@@ -671,5 +671,5 @@
   "Refresh_Live": "Live",
   "Appearance_WindowOpacity": "Window opacity",
   "Appearance_PanelOpacity": "Panel opacity",
-  "Appearance_BackgroundOpacity": "Background opacity"
+  "Appearance_BackgroundDarkness": "Darken background"
 }

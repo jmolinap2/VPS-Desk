@@ -46,7 +46,9 @@
           </StackPanel>
         </Border>
 
-        <views:AppearanceView />
+        <Expander Header="{DynamicResource Appearance_Title}">
+          <views:AppearanceView />
+        </Expander>
         <views:RefreshSettingsView />
         <views:LocalBackupsView />
         <views:ActivityLogView DataContext="{Binding Activity}" />

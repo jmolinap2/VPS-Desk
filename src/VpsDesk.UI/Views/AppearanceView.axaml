@@ -145,9 +145,9 @@
         <TextBlock Classes="t-label" Text="{DynamicResource Appearance_PanelOpacity}" />
         <Slider Minimum="40" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding PanelOpacity}" />
         <TextBlock Text="{Binding PanelOpacity, StringFormat='{}{0}%'}" />
-        <TextBlock Classes="t-label" Text="{DynamicResource Appearance_BackgroundOpacity}" />
-        <Slider Minimum="40" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding BackgroundOpacity}" />
-        <TextBlock Text="{Binding BackgroundOpacity, StringFormat='{}{0}%'}" />
+        <TextBlock Classes="t-label" Text="{DynamicResource Appearance_BackgroundDarkness}" />
+        <Slider Minimum="0" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding BackgroundDarkness}" />
+        <TextBlock Text="{Binding BackgroundDarkness, StringFormat='{}{0}%'}" />
       </StackPanel>
 
       <StackPanel Spacing="8">

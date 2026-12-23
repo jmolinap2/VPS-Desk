@@ -64,7 +64,8 @@ public static class ThemeService
         for (var i = 0; i < ansi.Count; i++) AnsiColors[i].Color = Color.Parse(ansi[i]);
 
         ApplyColors(application, theme, palette, accent, light);
-        SetOpacity("Canvas", settings.BackgroundOpacity);
+        SetBrush(application, "Canvas", Mix(Color.Parse(palette.Canvas), Colors.Black, Math.Clamp(settings.BackgroundDarkness, 0, 100) / 100d));
+        SetOpacity("Canvas", 100);
         SetOpacity("Surface.Card", settings.PanelOpacity);
         application.Resources["Window.Opacity"] = Math.Clamp(settings.WindowOpacity, 40, 100) / 100d;
         ApplyButtons(application, palette, accent, style, light);

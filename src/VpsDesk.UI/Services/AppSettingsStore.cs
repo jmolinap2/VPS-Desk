@@ -25,7 +25,7 @@ public sealed record VpsDeskSettings(
     public bool StartupAnimation { get; init; } = true;
     public int WindowOpacity { get; init; } = 100;
     public int PanelOpacity { get; init; } = 100;
-    public int BackgroundOpacity { get; init; } = 100;
+    public int BackgroundDarkness { get; init; } = 0;
 
     public static VpsDeskSettings Default { get; } = new(
         "system",
@@ -107,7 +107,7 @@ public sealed class AppSettingsStore
             UiSize = UiSizes.Contains(settings.UiSize) ? settings.UiSize : "normal",
             WindowOpacity = Math.Clamp(settings.WindowOpacity, 40, 100),
             PanelOpacity = Math.Clamp(settings.PanelOpacity, 40, 100),
-            BackgroundOpacity = Math.Clamp(settings.BackgroundOpacity, 40, 100)
+            BackgroundDarkness = Math.Clamp(settings.BackgroundDarkness, 0, 100)
         };
     }
 }

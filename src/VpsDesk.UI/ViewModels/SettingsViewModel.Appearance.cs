@@ -148,10 +148,10 @@ public partial class SettingsViewModel
         set => Change(_preferences with { PanelOpacity = Math.Clamp(value, 40, 100) }, appearance: true);
     }
 
-    public int BackgroundOpacity
+    public int BackgroundDarkness
     {
-        get => _preferences.BackgroundOpacity;
-        set => Change(_preferences with { BackgroundOpacity = Math.Clamp(value, 40, 100) }, appearance: true);
+        get => _preferences.BackgroundDarkness;
+        set => Change(_preferences with { BackgroundDarkness = Math.Clamp(value, 0, 100) }, appearance: true);
     }
 
     public bool StartupAnimation
@@ -185,7 +185,7 @@ public partial class SettingsViewModel
                      nameof(SelectedShape), nameof(SelectedDensity), nameof(SelectedSize), nameof(SelectedRefresh),
                      nameof(SelectedMetered), nameof(PauseRefreshInBackground), nameof(ThemeHasLight),
                      nameof(RefreshIntervalSeconds), nameof(RefreshHint), nameof(StartupAnimation),
-                     nameof(WindowOpacity), nameof(PanelOpacity), nameof(BackgroundOpacity)
+                     nameof(WindowOpacity), nameof(PanelOpacity), nameof(BackgroundDarkness)
                  })
         {
             OnPropertyChanged(name);
